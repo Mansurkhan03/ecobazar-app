@@ -1,0 +1,350 @@
+<script setup>
+import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { api, state, sync, money, clearSession } from "./api";
+const route = useRoute(),
+  router = useRouter(),
+  path = route.path,
+  busy = ref(false),
+  error = ref(""),
+  fields = ref({}),
+  data = ref(),
+  quote = ref(),
+  delivery = ref(""),
+  payment = ref(""),
+  address = ref(""),
+  email = ref(""),
+  password = ref(""),
+  name = ref(""),
+  message = ref(""),
+  editing = ref(null);
+const auth = {
+  "/login": "Sign in",
+  "/register": "Create account",
+  "/recover": "Recover password",
+  "/reset": "Reset password",
+}[path];
+const privatePage =
+  path === "/checkout" || path === "/account" || path.startsWith("/orders/");
+function signIn() {
+  router.replace({ path: "/login", query: { next: route.fullPath } });
+}
+watch(
+  () => state.token,
+  (t) => {
+    if (privatePage && !t) signIn();
+  },
+);
+async function run(fn) {
+  if (busy.value) return;
+  busy.value = true;
+  error.value = "";
+  fields.value = {};
+  try {
+    await fn();
+  } catch (e) {
+    error.value = e.message;
+    fields.value = Object.fromEntries(
+      (e.data?.violations || []).map((v) => [v.propertyPath, v.message]),
+    );
+  } finally {
+    busy.value = false;
+  }
+}
+async function authenticate() {
+  if (path === "/recover") {
+    await api("/auth/recover", "POST", { email: email.value });
+    message.value = "Check your email for recovery instructions.";
+    return;
+  }
+  if (path === "/reset") {
+    await api("/auth/reset", "POST", {
+      token: route.query.token,
+      password: password.value,
+    });
+    router.push("/login");
+    return;
+  }
+  if (path === "/register") {
+    await api("/auth/register", "POST", {
+      email: email.value,
+      password: password.value,
+    });
+    router.push("/login");
+    return;
+  }
+  const { token } = await api("/auth/login", "POST", {
+    email: email.value,
+    password: password.value,
+  });
+  state.token = token;
+  sessionStorage.setItem("access", token);
+  await sync();
+  const next = String(route.query.next || "/account");
+  router.replace(
+    next.startsWith("/") && !next.startsWith("//") ? next : "/account",
+  );
+}
+async function loadAccount() {
+  data.value = await api("/me");
+  name.value = data.value.name;
+}
+async function saveAddress() {
+  await api(
+    editing.value
+      ? "/me/addresses/" + encodeURIComponent(editing.value)
+      : "/me/addresses",
+    editing.value ? "PUT" : "POST",
+    { address: address.value },
+  );
+  address.value = "";
+  editing.value = null;
+  await loadAccount();
+}
+function invalidate() {
+  quote.value = null;
+  message.value = "";
+  sessionStorage.removeItem("checkoutAttempt");
+}
+async function price() {
+  quote.value = await api("/checkout/quote", "POST", {
+    address: address.value,
+    delivery: delivery.value || undefined,
+    payment: payment.value || undefined,
+  });
+  delivery.value = quote.value.delivery || "";
+  payment.value = quote.value.payment || "";
+}
+async function submit() {
+  let attempt = sessionStorage.getItem("checkoutAttempt");
+  if (!attempt) {
+    attempt = JSON.stringify({
+      key: crypto.randomUUID(),
+      quoteId: quote.value.id,
+    });
+    sessionStorage.setItem("checkoutAttempt", attempt);
+  }
+  const pending = JSON.parse(attempt);
+  try {
+    const order = await api(
+      "/orders",
+      "POST",
+      { quoteId: pending.quoteId },
+      { "Idempotency-Key": pending.key },
+    );
+    sessionStorage.removeItem("checkoutAttempt");
+    state.cart = [];
+    if (order.paymentUrl && new URL(order.paymentUrl).protocol === "https:")
+      location.assign(order.paymentUrl);
+    else router.push("/orders/" + encodeURIComponent(order.id));
+  } catch (e) {
+    if (e.status !== 409) throw e;
+    invalidate();
+    await price();
+    message.value =
+      e.data?.detail ||
+      "Checkout changed. Review the updated items, delivery and total before confirming again.";
+  }
+}
+let timer,
+  active = true;
+async function loadOrder() {
+  data.value = await api("/orders/" + encodeURIComponent(route.params.id));
+  if (active && data.value.paymentStatus === "pending")
+    timer = setTimeout(() => run(loadOrder), 5000);
+}
+onUnmounted(() => {
+  active = false;
+  clearTimeout(timer);
+});
+onMounted(() =>
+  run(async () => {
+    if (privatePage && !state.token) return signIn();
+    if (path === "/checkout" && sessionStorage.getItem("checkoutAttempt"))
+      await submit();
+    else if (path === "/account") await loadAccount();
+    else if (route.params.id) await loadOrder();
+    else if (route.params.slug)
+      data.value = await api(
+        "/content/" + encodeURIComponent(route.params.slug),
+      );
+  }),
+);
+const ready = computed(
+  () => quote.value?.id && delivery.value && payment.value,
+);
+</script>
+<template>
+  <section class="panel">
+    <p role="alert" v-if="error">{{ error }}</p>
+    <p v-for="(msg, key) in fields" role="alert">{{ key }} · {{ msg }}</p>
+    <p role="status" v-if="message">{{ message }}</p>
+    <template v-if="auth"
+      ><h1>{{ auth }}</h1>
+      <form @submit.prevent="run(authenticate)">
+        <label v-if="path !== '/reset'"
+          >Email<input type="email" required v-model="email" /><span>{{
+            fields.email
+          }}</span></label
+        ><label v-if="path !== '/recover'"
+          >Password<input type="password" required v-model="password" /><span>{{
+            fields.password
+          }}</span></label
+        ><button :disabled="busy">{{ auth }}</button>
+      </form>
+      <nav>
+        <RouterLink
+          :key="url"
+          v-for="(label, url) in {
+            '/register': 'Create account',
+            '/recover': 'Forgot password?',
+            '/login': 'Sign in',
+          }"
+          v-show="url !== path"
+          :to="url"
+          >{{ label }}</RouterLink
+        >
+      </nav></template
+    >
+    <template v-else-if="path === '/checkout'"
+      ><h1>Checkout</h1>
+      <form @submit.prevent="run(price)">
+        <label
+          >Delivery address<textarea
+            required
+            v-model="address"
+            @input="
+              invalidate();
+              delivery = '';
+              payment = '';
+            "
+          /></label
+        ><button :disabled="busy">Check delivery options</button>
+      </form>
+      <template v-if="quote"
+        ><p v-if="!quote.deliveries.length">
+          No delivery is available. Change your address or update your cart.
+        </p>
+        <label
+          >Delivery method<select
+            v-model="delivery"
+            :disabled="busy"
+            @change="
+              run(async () => {
+                invalidate();
+                await price();
+              })
+            "
+          >
+            <option value="">Choose delivery</option>
+            <option v-for="d in quote.deliveries" :value="d.id">
+              {{ d.name }}
+            </option>
+          </select></label
+        ><label
+          >Payment method<select
+            v-model="payment"
+            :disabled="busy"
+            @change="
+              run(async () => {
+                invalidate();
+                await price();
+              })
+            "
+          >
+            <option value="">Choose payment</option>
+            <option v-for="p in quote.payments" :value="p.id">
+              {{ p.name }}
+            </option>
+          </select></label
+        >
+        <p v-for="line in quote.lines">
+          {{ line.label }} · {{ money(line.amount, quote.currency) }}
+        </p>
+        <h2>Total {{ money(quote.total, quote.currency) }}</h2>
+        <button :disabled="busy || !ready" @click="run(submit)">
+          Confirm order
+        </button></template
+      ></template
+    >
+    <template v-else-if="path === '/account'"
+      ><h1>Your account</h1>
+      <template v-if="data"
+        ><form
+          @submit.prevent="
+            run(async () => {
+              await api('/me', 'PATCH', { name });
+              await loadAccount();
+            })
+          "
+        >
+          <label>Name<input required v-model="name" /></label
+          ><button :disabled="busy">Save profile</button>
+        </form>
+        <h2>Addresses</h2>
+        <p v-for="a in data.addresses">
+          {{ a.address }}
+          <button
+            @click="
+              editing = a.id;
+              address = a.address;
+            "
+          >
+            Edit
+          </button>
+          <button
+            @click="
+              run(async () => {
+                await api('/me/addresses/' + a.id, 'DELETE');
+                await loadAccount();
+              })
+            "
+          >
+            Remove
+          </button>
+        </p>
+        <form @submit.prevent="run(saveAddress)">
+          <label>Address<textarea required v-model="address" /></label
+          ><button :disabled="busy">Save address</button>
+        </form>
+        <h2>Order history</h2>
+        <p v-if="!data.orders.length">No orders yet.</p>
+        <p v-for="o in data.orders">
+          <RouterLink :to="'/orders/' + o.id"
+            >{{ o.reference }} · {{ o.status }}</RouterLink
+          >
+        </p></template
+      ><button
+        @click="
+          run(async () => {
+            await api('/auth/logout', 'POST');
+            clearSession();
+            router.replace('/');
+          })
+        "
+      >
+        Sign out
+      </button></template
+    >
+    <template v-else-if="route.params.id"
+      ><h1>Order details</h1>
+      <div v-if="data" role="status">
+        <h2>{{ data.reference }}</h2>
+        <p>{{ data.status }} · Payment {{ data.paymentStatus }}</p>
+        <p v-for="i in data.items">
+          {{ i.quantity }} × {{ i.name }} · {{ money(i.amount, data.currency) }}
+        </p>
+        <p>
+          {{ data.address }} · Delivery
+          {{ money(data.deliveryFee, data.currency) }}
+        </p>
+        <b>Total {{ money(data.total, data.currency) }}</b>
+      </div></template
+    >
+    <template v-else
+      ><h1>{{ data?.title || route.params.slug }}</h1>
+      <p class="copy">{{ data?.body }}</p></template
+    >
+    <p v-if="busy" role="status">Loading…</p>
+  </section>
+</template>
