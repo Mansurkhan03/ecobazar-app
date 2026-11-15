@@ -1,4 +1,7 @@
 <script setup>
+import HomeIntro from "./HomeIntro.vue";
+import HomeStories from "./HomeStories.vue";
+import HomeOffers from "./HomeOffers.vue";
 import { ref, onMounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import {
@@ -9,7 +12,6 @@ import {
   categories,
   change,
   money,
-  photo,
   api,
 } from "./api";
 const route = useRoute(),
@@ -25,6 +27,7 @@ const route = useRoute(),
   image = ref(0),
   rating = ref(5),
   comment = ref("");
+const filtersOpen = ref(true);
 const shown = computed(() =>
   path === "/wishlist" ? state.wishlist : items.value,
 );
@@ -78,18 +81,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <section v-if="path === '/'" class="hero">
-    <div>
-      <small>THE PRODUCE MARKET</small>
-      <h1>Fresh from<br />the market.</h1>
-      <p>Seasonal fruit and vegetables for your everyday table.</p>
-      <RouterLink class="cta" to="/shop">Shop produce →</RouterLink>
-    </div>
-    <img
-      alt="Fresh harvest of garden vegetables"
-      :src="photo('photo-1542838132-92c53300491e', 1100)"
-    />
-  </section>
+  <HomeIntro v-if="path === '/'" />
   <p v-if="loading" role="status">Loading…</p>
   <p v-else-if="err" role="alert">{{ err }}</p>
   <section v-else-if="detail" class="product">
@@ -136,77 +128,172 @@ onMounted(async () => {
       </form>
     </div>
   </section>
-  <section v-else-if="path === '/cart'">
-    <h1>Your cart</h1>
-    <article class="line" v-for="x in state.cart" :key="x.product.id">
-      <img :src="x.product.images[0]" alt="" /><RouterLink
-        :to="'/product/' + x.product.id"
-        >{{ x.product.name }}</RouterLink
-      ><span>{{ money(x.product.price, x.product.currency) }}</span
-      ><label
-        >Quantity
-        <input
-          type="number"
-          min="1"
-          :value="x.quantity"
-          @change="
-            change('cart', x.product, Number($event.target.value))
-          " /></label
-      ><button @click="change('cart', x.product, 0)">Remove</button>
-    </article>
-    <template v-if="state.cart.length"
-      ><p>
-        Item subtotal ·
-        {{
-          money(
-            state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
-            state.cart[0].product.currency,
-          )
-        }}
-      </p>
-      <RouterLink class="cta" to="/checkout">Checkout →</RouterLink></template
-    >
+  <section v-else-if="path === '/wishlist'" class="commerce-list">
+    <h1>My Wishlist</h1>
+    <div v-if="shown.length" class="list-box">
+      <div class="wish-row column-head">
+        <span>Product</span><span>Price</span><span>Stock Status</span
+        ><span></span>
+      </div>
+      <article v-for="p in shown" :key="p.id" class="wish-row">
+        <RouterLink class="item-name" :to="'/product/' + p.id"
+          ><img :src="p.images[0]" alt="" />
+          <h3>{{ p.name }}</h3></RouterLink
+        ><b>{{ money(p.price, p.currency) }}</b
+        ><span
+          ><em :class="{ sold: !p.stock }">{{
+            p.stock ? "In Stock" : "Out of Stock"
+          }}</em></span
+        >
+        <div class="actions">
+          <button :disabled="!p.stock || state.busy" @click="add(p, 1)">
+            Add to Cart</button
+          ><button
+            class="cross"
+            :aria-label="'Remove ' + p.name"
+            @click="wish(p)"
+          >
+            ×
+          </button>
+        </div>
+      </article>
+    </div>
+    <p v-else>
+      Your wishlist is empty. <RouterLink to="/shop">Browse produce</RouterLink>
+    </p>
+  </section>
+  <section v-else-if="path === '/cart'" class="commerce-list">
+    <h1>My Shopping Cart</h1>
+    <div v-if="state.cart.length" class="order-layout">
+      <div class="list-box">
+        <div class="basket-row column-head">
+          <span>Product</span><span>Price</span><span>Quantity</span
+          ><span>Subtotal</span><span></span>
+        </div>
+        <article class="basket-row" v-for="x in state.cart" :key="x.product.id">
+          <RouterLink class="item-name" :to="'/product/' + x.product.id"
+            ><img :src="x.product.images[0]" alt="" />{{
+              x.product.name
+            }}</RouterLink
+          ><span>{{ money(x.product.price, x.product.currency) }}</span>
+          <div class="stepper">
+            <button
+              aria-label="Decrease quantity"
+              :disabled="state.busy || x.quantity <= 1"
+              @click="change('cart', x.product, x.quantity - 1)"
+            >
+              −</button
+            ><input
+              aria-label="Quantity"
+              type="number"
+              min="1"
+              :max="x.product.stock"
+              :value="x.quantity"
+              @change="change('cart', x.product, Number($event.target.value))"
+            /><button
+              aria-label="Increase quantity"
+              :disabled="state.busy || x.quantity >= x.product.stock"
+              @click="change('cart', x.product, x.quantity + 1)"
+            >
+              +
+            </button>
+          </div>
+          <b>{{
+            money(x.product.price * x.quantity, x.product.currency)
+          }}</b><button
+            class="cross"
+            aria-label="Remove"
+            @click="change('cart', x.product, 0)"
+          >
+            ×
+          </button>
+        </article>
+        <RouterLink class="return" to="/shop">Return to shop</RouterLink>
+      </div>
+      <aside class="summary-box">
+        <h2>Cart Total</h2>
+        <p>
+          Subtotal
+          <b>{{
+            money(
+              state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
+              state.cart[0].product.currency,
+            )
+          }}</b>
+        </p>
+        <p>Shipping <span>Calculated at checkout</span></p>
+        <RouterLink class="cta" to="/checkout">Proceed to Checkout</RouterLink>
+      </aside>
+    </div>
     <p v-else>
       Your cart is empty. <RouterLink to="/shop">Browse produce</RouterLink>
     </p>
   </section>
-  <section v-else>
+  <section
+    v-else
+    :class="{
+      introduction: path === '/',
+      'shop-list': path === '/shop',
+      'filters-hidden': !filtersOpen,
+    }"
+  >
     <div class="heading">
       <div>
-        <small v-if="path === '/'">SHOP THE HARVEST</small>
         <h2>
           {{
             path === "/wishlist"
               ? "Your wishlist"
               : path === "/"
-                ? "Market favourites"
+                ? "Introducing Our Products"
                 : "Shop produce"
           }}
         </h2>
       </div>
       <RouterLink v-if="path === '/'" to="/shop">View all →</RouterLink>
     </div>
-    <div class="filters" v-if="path === '/shop'">
-      <label
-        >Category
-        <select
-          :value="route.query.category || ''"
-          @change="filter('category', $event.target.value)"
-        >
-          <option value="">All produce</option>
-          <option v-for="c in cats">{{ c }}</option>
-        </select></label
-      ><label
-        >Sort
-        <select
-          :value="route.query.sort || ''"
-          @change="filter('sort', $event.target.value)"
-        >
-          <option value="">Featured</option>
-          <option value="price">Lowest price</option>
-        </select></label
+    <nav class="category-tabs" v-if="path === '/'">
+      <RouterLink to="/">All</RouterLink
+      ><RouterLink
+        v-for="c in cats"
+        :key="c"
+        :to="{ path: '/shop', query: { category: c } }"
+        >{{ c }}</RouterLink
       >
-    </div>
+    </nav>
+    <template v-if="path === '/shop'"
+      ><button
+        class="filter-toggle"
+        :aria-expanded="filtersOpen"
+        @click="filtersOpen = !filtersOpen"
+      >
+        Filter　☷
+      </button>
+      <div class="sort-bar">
+        <label
+          >Sort by:
+          <select
+            :value="route.query.sort || ''"
+            @change="filter('sort', $event.target.value)"
+          >
+            <option value="">Featured</option>
+            <option value="price">Lowest price</option>
+          </select></label
+        ><span
+          ><b>{{ total }}</b> Results Found</span
+        >
+      </div>
+      <aside v-if="filtersOpen" class="filter-rail">
+        <h3>All Categories</h3>
+        <label v-for="c in ['', ...cats]" :key="c"
+          ><input
+            type="radio"
+            name="category"
+            :checked="(route.query.category || '') === c"
+            @change="filter('category', c)"
+          />{{ c || "All produce" }}</label
+        >
+        <div class="sidebar-art" aria-hidden="true"></div></aside
+    ></template>
     <div class="grid">
       <article class="card" v-for="p in shown" :key="p.id">
         <button
@@ -245,4 +332,20 @@ onMounted(async () => {
       </button>
     </nav>
   </section>
+  <HomeOffers v-if="path === '/'" />
+  <section v-if="path === '/' && items.length" class="featured">
+    <h2>Featured Products</h2>
+    <div class="grid">
+      <RouterLink
+        v-for="p in items.slice(0, 4)"
+        :key="p.id"
+        class="card"
+        :to="'/product/' + p.id"
+        ><img :src="p.images[0]" :alt="p.name" />
+        <h3>{{ p.name }}</h3>
+        <b>{{ money(p.price, p.currency) }}</b></RouterLink
+      >
+    </div>
+  </section>
+  <HomeStories v-if="path === '/' && !base" />
 </template>

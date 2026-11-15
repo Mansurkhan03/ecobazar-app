@@ -18,6 +18,7 @@ const route = useRoute(),
   name = ref(""),
   message = ref(""),
   editing = ref(null);
+const billing = ref({});
 const auth = {
   "/login": "Sign in",
   "/register": "Create account",
@@ -108,7 +109,17 @@ function invalidate() {
 }
 async function price() {
   quote.value = await api("/checkout/quote", "POST", {
-    address: address.value,
+    address: [
+      billing.value.first,
+      billing.value.last,
+      billing.value.company,
+      address.value,
+      billing.value.region,
+      billing.value.country,
+      billing.value.zip,
+    ]
+      .filter(Boolean)
+      .join(", "),
     delivery: delivery.value || undefined,
     payment: payment.value || undefined,
   });
@@ -175,7 +186,7 @@ const ready = computed(
 );
 </script>
 <template>
-  <section class="panel">
+  <section class="panel" :class="{ 'checkout-page': path === '/checkout' }">
     <p role="alert" v-if="error">{{ error }}</p>
     <p v-for="(msg, key) in fields" role="alert">{{ key }} · {{ msg }}</p>
     <p role="status" v-if="message">{{ message }}</p>
@@ -207,65 +218,109 @@ const ready = computed(
       </nav></template
     >
     <template v-else-if="path === '/checkout'"
-      ><h1>Checkout</h1>
-      <form @submit.prevent="run(price)">
-        <label
-          >Delivery address<textarea
-            required
-            v-model="address"
-            @input="
-              invalidate();
-              delivery = '';
-              payment = '';
-            "
-          /></label
-        ><button :disabled="busy">Check delivery options</button>
-      </form>
-      <template v-if="quote"
-        ><p v-if="!quote.deliveries.length">
-          No delivery is available. Change your address or update your cart.
-        </p>
-        <label
-          >Delivery method<select
-            v-model="delivery"
-            :disabled="busy"
-            @change="
-              run(async () => {
-                invalidate();
-                await price();
-              })
-            "
-          >
-            <option value="">Choose delivery</option>
-            <option v-for="d in quote.deliveries" :value="d.id">
-              {{ d.name }}
-            </option>
-          </select></label
-        ><label
-          >Payment method<select
-            v-model="payment"
-            :disabled="busy"
-            @change="
-              run(async () => {
-                invalidate();
-                await price();
-              })
-            "
-          >
-            <option value="">Choose payment</option>
-            <option v-for="p in quote.payments" :value="p.id">
-              {{ p.name }}
-            </option>
-          </select></label
+      ><div class="order-layout">
+        <form
+          class="billing-form"
+          @submit.prevent="run(price)"
+          @input="
+            invalidate();
+            delivery = '';
+            payment = '';
+          "
         >
-        <p v-for="line in quote.lines">
-          {{ line.label }} · {{ money(line.amount, quote.currency) }}
-        </p>
-        <h2>Total {{ money(quote.total, quote.currency) }}</h2>
-        <button :disabled="busy || !ready" @click="run(submit)">
-          Confirm order
-        </button></template
-      ></template
+          <h1>Billing Information</h1>
+          <div class="billing-grid">
+            <label
+              v-for="[key, label, placeholder] in [
+                ['first', 'First name', 'Your first name'],
+                ['last', 'Last name', 'Your last name'],
+                ['company', 'Company name (optional)', 'Company name'],
+              ]"
+              :key="key"
+              >{{ label
+              }}<input
+                v-model="billing[key]"
+                :placeholder="placeholder" /></label
+            ><label class="wide"
+              >Street address<input
+                aria-label="Delivery address"
+                autocomplete="street-address"
+                required
+                v-model="address"
+                placeholder="Street address" /></label
+            ><label
+              v-for="[key, label] in [
+                ['country', 'Country / Region'],
+                ['region', 'State'],
+                ['zip', 'Zip code'],
+              ]"
+              :key="key"
+              >{{ label }}<input v-model="billing[key]" :placeholder="label"
+            /></label>
+          </div>
+          <button :disabled="busy">Check delivery options</button>
+        </form>
+        <aside class="summary-box">
+          <h2>Order Summary</h2>
+          <div class="receipt-item" v-for="x in state.cart" :key="x.product.id">
+            <img :src="x.product.images[0]" alt="" /><span
+              >{{ x.product.name }} × {{ x.quantity }}</span
+            ><b>{{
+              money(x.product.price * x.quantity, x.product.currency)
+            }}</b>
+          </div>
+          <p v-if="!quote">
+            Delivery and payment options appear after checking your address.
+          </p>
+          <template v-if="quote"
+            ><p v-if="!quote.deliveries.length">
+              No delivery is available. Change your address or update your cart.
+            </p>
+            <label
+              >Delivery method<select
+                v-model="delivery"
+                :disabled="busy"
+                @change="
+                  run(async () => {
+                    invalidate();
+                    await price();
+                  })
+                "
+              >
+                <option value="">Choose delivery</option>
+                <option v-for="d in quote.deliveries" :value="d.id">
+                  {{ d.name }}
+                </option>
+              </select></label
+            >
+            <fieldset class="payment-methods">
+              <legend>Payment Method</legend>
+              <label v-for="p in quote.payments" :key="p.id"
+                ><input
+                  type="radio"
+                  name="payment"
+                  v-model="payment"
+                  :value="p.id"
+                  :disabled="busy"
+                  @change="
+                    run(async () => {
+                      invalidate();
+                      await price();
+                    })
+                  "
+                />{{ p.name }}</label
+              >
+            </fieldset>
+            <p v-for="line in quote.lines">
+              {{ line.label }} · {{ money(line.amount, quote.currency) }}
+            </p>
+            <h2>Total {{ money(quote.total, quote.currency) }}</h2>
+            <button :disabled="busy || !ready" @click="run(submit)">
+              Confirm order
+            </button></template
+          >
+        </aside>
+      </div></template
     >
     <template v-else-if="path === '/account'"
       ><h1>Your account</h1>

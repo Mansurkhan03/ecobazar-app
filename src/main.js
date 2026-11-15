@@ -1,3 +1,6 @@
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-500.css";
+import "@fontsource/poppins/latin-600.css";
 import { createApp } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 import App from "./App.vue";
@@ -30,3 +33,4 @@ createApp(App)
     }),
   )
   .mount("#app");
+import "./commerce.css";

@@ -1,36 +1,24 @@
 import { reactive } from "vue";
 export const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const demo = !base && import.meta.env.DEV;
-const photos = [
-  "photo-1546094096-0df4bcaaa337",
-  "photo-1560806887-1e4cd0b6cbd6",
-  "photo-1582515073490-39981397c445",
-  "photo-1519996529931-28324d5a630e",
-  "photo-1459411621453-7b03977f4bfc",
-  "photo-1582979512210-99b6a53386f9",
-];
-export const photo = (id, w = 540) =>
-  "https://images.unsplash.com/" +
-  id +
-  "?auto=format&fit=crop&w=" +
-  w +
-  "&q=85";
 const samples = [
-  "Vine tomatoes",
-  "Orchard apples",
-  "Sweet carrots",
-  "Mixed seasonal fruit",
-  "Fresh broccoli",
-  "Navel oranges",
-].map((name, i) => ({
+  ["Vine tomatoes", "1ce93.png", "Vegetables"],
+  ["Orchard apples", "9424a.png", "Fruit"],
+  ["Fresh cauliflower", "b162a.png", "Vegetables"],
+  ["Surjapur mango", "1b7b7.png", "Fruit"],
+  ["Green lettuce", "c3d31.png", "Vegetables"],
+  ["Eggplant", "fab02.png", "Vegetables"],
+  ["Green chilli", "1171f.png", "Vegetables"],
+  ["Fresh eggplant", "4c8e3.png", "Vegetables"],
+].map(([name, file, category], i) => ({
   id: String(i + 1),
   name,
-  category: ["Vegetables", "Fruit"][i % 2],
-  price: [349, 249, 195, 650, 299, 399][i],
+  category,
+  price: 1499,
   currency: "USD",
   stock: 20,
   unit: "1 kg",
-  images: [photo(photos[i])],
+  images: ["/shopery/" + file],
   description: "Fresh seasonal produce, selected for your weekly shop.",
   reviews: [],
 }));

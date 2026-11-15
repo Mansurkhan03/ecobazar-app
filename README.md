@@ -21,4 +21,4 @@ Run npm run check and npm test (install Chromium with npx playwright install chr
 
 On staging use the real API and provider test environment. Exercise registration and recovery, account isolation after logout, review moderation, a changed delivery fee, an interrupted order response and delayed payment confirmation. Check that each retry yields one order and the receipt retains its original details. Promote the tested build against a compatible API and restore the previous build if smoke checks fail.
 
-The responsive design uses forest green, pale sage, serif display type and produce photography. The original Figma node still needs visual comparison at desktop and phone widths.
+The storefront follows the fourth Shopery homepage (Figma frame 500:1101), including its Best Deal section (521:988). Static design assets and Poppins are served locally. Set VITE_DEAL_END to an ISO timestamp with timezone to display a countdown for an active promotion. Live catalog images, prices, and availability come from the API.
