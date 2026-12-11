@@ -32,3 +32,28 @@ test('reconfirms changed delivery and recovers the same pending order',async({pa
  await expect(page.getByText('Placed · Payment paid')).toBeVisible({timeout:9000})
  expect(submits).toBe(3)
 })
+
+test('locks billing inputs while a delivery quote is being calculated', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('access', 'test-session'))
+  let finishQuote
+  const pendingQuote = new Promise(resolve => { finishQuote = resolve })
+  await page.route('**/api/cart', route => route.fulfill({ json: { items: [] } }))
+  await page.route('**/api/wishlist', route => route.fulfill({ json: [] }))
+  await page.route('**/api/checkout/quote', async route => {
+    await pendingQuote
+    await route.fulfill({
+      json: { id: 'quote', deliveries: [], payments: [], total: 0, currency: 'USD', lines: [] },
+    })
+  })
+  await page.goto('http://127.0.0.1:5185/#/checkout')
+  const address = page.getByLabel('Delivery address')
+  await address.fill('Market Street')
+  await page.getByRole('button', { name: 'Check delivery options' }).click()
+  try {
+    await expect(address).toBeDisabled()
+    await expect(page.getByLabel('Zip code')).toBeDisabled()
+  } finally {
+    finishQuote()
+  }
+  await expect(address).toBeEnabled()
+})

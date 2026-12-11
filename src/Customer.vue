@@ -239,12 +239,14 @@ const ready = computed(
               :key="key"
               >{{ label
               }}<input
+                :disabled="busy"
                 v-model="billing[key]"
                 :placeholder="placeholder" /></label
             ><label class="wide"
               >Street address<input
                 aria-label="Delivery address"
                 autocomplete="street-address"
+                :disabled="busy"
                 required
                 v-model="address"
                 placeholder="Street address" /></label
@@ -255,7 +257,11 @@ const ready = computed(
                 ['zip', 'Zip code'],
               ]"
               :key="key"
-              >{{ label }}<input v-model="billing[key]" :placeholder="label"
+              >{{ label
+              }}<input
+                :disabled="busy"
+                v-model="billing[key]"
+                :placeholder="label"
             /></label>
           </div>
           <button :disabled="busy">Check delivery options</button>
