@@ -19,6 +19,7 @@ const routes = [
     "/reset",
     "/checkout",
     "/account",
+    "/account/orders",
     "/orders/:id",
     "/info/:slug",
   ].map((path) => ({ path, component: Customer })),

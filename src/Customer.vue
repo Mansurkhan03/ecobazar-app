@@ -25,8 +25,19 @@ const auth = {
   "/recover": "Recover password",
   "/reset": "Reset password",
 }[path];
+const isHistory = path === "/account/orders";
+const stages = ["placed", "packing", "shipped", "delivered"];
+const dates = new Intl.DateTimeFormat("uz-UZ", { dateStyle: "medium" });
+async function loadHistory() {
+  const requested = Number(route.query.page);
+  const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
+  data.value = await api("/orders?page=" + page + "&limit=10");
+}
 const privatePage =
-  path === "/checkout" || path === "/account" || path.startsWith("/orders/");
+  isHistory ||
+  path === "/checkout" ||
+  path === "/account" ||
+  path.startsWith("/orders/");
 function signIn() {
   router.replace({ path: "/login", query: { next: route.fullPath } });
 }
@@ -173,6 +184,7 @@ onMounted(() =>
     if (privatePage && !state.token) return signIn();
     if (path === "/checkout" && sessionStorage.getItem("checkoutAttempt"))
       await submit();
+    else if (isHistory) await loadHistory();
     else if (path === "/account") await loadAccount();
     else if (route.params.id) await loadOrder();
     else if (route.params.slug)
@@ -328,8 +340,60 @@ const ready = computed(
         </aside>
       </div></template
     >
+    <template v-else-if="isHistory">
+      <RouterLink class="account-link" to="/account">← My Account</RouterLink>
+      <h1>Buyurtmalarim</h1>
+      <button v-if="error" @click="run(loadHistory)">Retry</button>
+      <template v-if="data">
+        <p v-if="!data.total">
+          No orders yet.
+          <RouterLink class="account-link" to="/shop"
+            >Browse products</RouterLink
+          >
+        </p>
+        <article v-for="order in data.items" :key="order.id" class="order-row">
+          <div>
+            <strong>{{ order.number }}</strong><time
+              :datetime="order.createdAt"
+              >{{ dates.format(new Date(order.createdAt)) }}</time
+            >
+          </div>
+          <span class="badge" :class="order.status">{{ order.status }}</span>
+          <div>
+            <strong>{{ money(order.total, order.currency) }}</strong><small
+              >{{ order.itemsCount }}
+              {{ order.itemsCount === 1 ? "item" : "items" }}</small
+            >
+          </div>
+          <RouterLink class="account-link" :to="'/orders/' + order.id"
+            >Batafsil / Kuzatish</RouterLink
+          >
+        </article>
+        <div class="pages" v-if="data.page > 1 || data.total > data.limit">
+          <RouterLink
+            v-if="data.page > 1"
+            class="account-link"
+            :to="{ query: { page: data.items.length ? data.page - 1 : 1 } }"
+            >{{ data.items.length ? "← Previous" : "First page" }}</RouterLink
+          >
+          <span v-if="data.items.length"
+            >{{ data.page }} / {{ Math.ceil(data.total / data.limit) }}</span
+          >
+          <span v-else>No orders on this page.</span>
+          <RouterLink
+            v-if="data.page * data.limit < data.total"
+            class="account-link"
+            :to="{ query: { page: data.page + 1 } }"
+            >Next →</RouterLink
+          >
+        </div>
+      </template>
+    </template>
     <template v-else-if="path === '/account'"
       ><h1>Your account</h1>
+      <RouterLink class="account-link" to="/account/orders"
+        >Buyurtmalarim →</RouterLink
+      >
       <template v-if="data"
         ><form
           @submit.prevent="
@@ -367,14 +431,7 @@ const ready = computed(
         <form @submit.prevent="run(saveAddress)">
           <label>Address<textarea required v-model="address" /></label
           ><button :disabled="busy">Save address</button>
-        </form>
-        <h2>Order history</h2>
-        <p v-if="!data.orders.length">No orders yet.</p>
-        <p v-for="o in data.orders">
-          <RouterLink :to="'/orders/' + o.id"
-            >{{ o.reference }} · {{ o.status }}</RouterLink
-          >
-        </p></template
+        </form> </template
       ><button
         @click="
           run(async () => {
@@ -390,7 +447,25 @@ const ready = computed(
     <template v-else-if="route.params.id"
       ><h1>Order details</h1>
       <div v-if="data" role="status">
-        <h2>{{ data.reference }}</h2>
+        <RouterLink class="account-link" to="/account/orders"
+          >← Buyurtmalarim</RouterLink
+        >
+        <h2>{{ data.number || data.reference }}</h2>
+        <ol
+          v-if="stages.includes(data.status)"
+          class="stages"
+          aria-label="Delivery progress"
+        >
+          <li
+            v-for="(stage, i) in stages"
+            :key="stage"
+            :aria-current="stage === data.status ? 'step' : undefined"
+            :class="{ reached: i <= stages.indexOf(data.status) }"
+          >
+            {{ stage }}
+          </li>
+        </ol>
+        <p v-if="data.status === 'cancelled'">This order was cancelled.</p>
         <p>{{ data.status }} · Payment {{ data.paymentStatus }}</p>
         <p v-for="i in data.items">
           {{ i.quantity }} × {{ i.name }} · {{ money(i.amount, data.currency) }}
@@ -409,3 +484,75 @@ const ready = computed(
     <p v-if="busy" role="status">Loading…</p>
   </section>
 </template>
+
+<style scoped>
+.account-link {
+  color: #267329;
+  font-weight: 600;
+}
+.account-link:hover {
+  text-decoration: underline;
+}
+.order-row,
+.pages,
+.stages {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  border-top: 1px solid #e5e5e5;
+  font-size: 0.875rem;
+}
+.order-row time,
+.order-row small {
+  display: block;
+  color: #606660;
+}
+.badge {
+  background: #fff4db;
+  color: #885400;
+  border-radius: 2rem;
+  padding: 0.25rem 0.75rem;
+  text-transform: capitalize;
+}
+.badge.shipped,
+.badge.delivered {
+  background: #e6f6e7;
+  color: #226824;
+}
+.badge.cancelled {
+  background: #ffebeb;
+  color: #942a29;
+}
+.stages {
+  list-style: none;
+  border: 0;
+  gap: 0.35rem;
+}
+.stages li {
+  flex: 1;
+  text-align: center;
+  border-top: 4px solid #ddd;
+  padding-top: 0.5rem;
+  color: #666;
+  text-transform: capitalize;
+}
+.stages .reached {
+  color: #267329;
+  border-color: #00a900;
+}
+.stages [aria-current] {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .order-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .stages {
+    font-size: 0.75rem;
+  }
+}
+</style>

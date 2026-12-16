@@ -19,7 +19,10 @@ onMounted(() => sync().catch((e) => (state.notice = e.message)));
       <RouterLink :to="state.token ? '/account' : '/login'">{{
         state.token ? "My Account" : "Sign In"
       }}</RouterLink>
-      / <RouterLink to="/register">Sign Up</RouterLink></span
+      /
+      <RouterLink v-if="state.token" to="/account/orders"
+        >Buyurtmalarim</RouterLink
+      ><RouterLink v-else to="/register">Sign Up</RouterLink></span
     >
   </div>
   <header>
@@ -72,6 +75,8 @@ onMounted(() => sync().catch((e) => (state.notice = e.message)));
         login: "Sign in",
         register: "Create account",
         orders: "Order details",
+        account:
+          $route.path === "/account/orders" ? "Buyurtmalarim" : "My Account",
         recover: "Recover password",
         reset: "Reset password",
       }[$route.path.split("/")[1]] ||
@@ -97,6 +102,7 @@ onMounted(() => sync().catch((e) => (state.notice = e.message)));
       <RouterLink
         v-for="(label, url) in {
           '/account': 'My Account',
+          '/account/orders': 'Buyurtmalarim',
           '/cart': 'Shopping Cart',
           '/wishlist': 'Wishlist',
         }"
