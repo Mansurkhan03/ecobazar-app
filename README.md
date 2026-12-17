@@ -25,3 +25,5 @@ On staging use the real API and provider test environment. Exercise registration
 The storefront follows the fourth Shopery homepage (Figma frame 500:1101), including its Best Deal section (521:988). Static design assets and Poppins are served locally. Set VITE_DEAL_END to an ISO timestamp with timezone to display a countdown for an active promotion. Live catalog images, prices, and availability come from the API.
 
 Shared project requirements and implementation plans are preserved in the ecobazar-api repository under docs/project/ and plans/. Copy .env.example to .env.local for local public configuration.
+
+Payme appears for eligible UZS quotes. The API supplies the redirect, and test mode offers an explicit Pay now link. Tracking always reloads the server order, including on return from Payme. Keep merchant keys on the server.

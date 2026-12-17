@@ -57,3 +57,41 @@ test('locks billing inputs while a delivery quote is being calculated', async ({
   }
   await expect(address).toBeEnabled()
 })
+
+for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verified return':'Payme production redirect with intercepted checkout',async({page})=>{
+ let paid=false
+ const order={id:7,number:'EC-7',payment:'payme',paymentStatus:'pending',paymentUrl:sandbox?'https://checkout.test.paycom.uz/test':'https://checkout.paycom.uz/test',paymentTestMode:sandbox,status:'placed',items:[],total:26000,deliveryFee:4500,currency:'UZS'}
+ await page.route('https://checkout.paycom.uz/**',route=>route.fulfill({contentType:'text/html',body:'Intercepted checkout'}))
+ await page.addInitScript(()=>sessionStorage.setItem('access','buyer'))
+ await page.route('**/api/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname.slice(4)
+  if(path==='/cart')return route.fulfill({json:{items:[]}})
+  if(path==='/wishlist')return route.fulfill({json:[]})
+  if(path==='/checkout/quote'){
+   const payment=req.postDataJSON().payment
+   return route.fulfill({json:{id:payment?3:null,deliveries:[{id:1,name:'Courier'}],payments:[{id:'cash'},{id:'payme'}],delivery:1,payment,total:26000,currency:'UZS',lines:[]}})
+  }
+  if(path==='/orders'){expect(req.postDataJSON()).toEqual({quoteId:3});return route.fulfill({json:order})}
+  if(path==='/orders/7')return route.fulfill({json:paid?{...order,paymentStatus:'paid'}:order})
+  return route.abort()
+ })
+ await page.goto('http://127.0.0.1:5185/#/checkout')
+ await page.getByLabel('Delivery address').fill('Tashkent')
+ await page.getByRole('button',{name:'Check delivery options'}).click()
+ await expect(page.getByLabel(/Cash on delivery/)).toBeVisible()
+ await page.getByLabel(/Payme/).check()
+ await page.getByRole('button',{name:'Confirm order'}).click()
+ if (!sandbox) {
+   await expect(page).toHaveURL(order.paymentUrl)
+   await expect(page.getByText('Intercepted checkout')).toBeVisible()
+   return
+ }
+ await expect(page.getByText(/Test mode/)).toBeVisible()
+ await expect(page.getByRole('link',{name:/Pay now/})).toHaveAttribute('href',order.paymentUrl)
+ await page.goto('http://127.0.0.1:5185/#/orders/7?paid=true')
+ await expect(page.getByText(/Pending payment/)).toBeVisible()
+ paid=true
+ await page.reload()
+ await expect(page.getByText(/Paid ·/)).toBeVisible()
+ await expect(page.getByRole('link',{name:/Pay now/})).toHaveCount(0)
+})

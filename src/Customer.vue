@@ -137,6 +137,35 @@ async function price() {
   delivery.value = quote.value.delivery || "";
   payment.value = quote.value.payment || "";
 }
+function paymentLabel(option) {
+  if (option.id === "cash") return "Cash on delivery · Yetkazilganda naqd";
+  if (option.id === "payme") return "Payme · Onlayn to‘lov";
+  return option.name;
+}
+
+function paymentState(order) {
+  switch (order.paymentStatus) {
+    case "pending":
+      return "Pending payment · To‘lov kutilmoqda";
+    case "paid":
+      return "Paid · To‘langan";
+    case "refunded":
+      return "Refunded · Qaytarilgan";
+    case "cancelled":
+      return "Cancelled · Bekor qilingan";
+    default:
+      return order.paymentStatus;
+  }
+}
+
+function paymeUrl(order) {
+  if (order.payment !== "payme" || order.paymentStatus !== "pending") return "";
+  const host = order.paymentTestMode
+    ? "https://checkout.test.paycom.uz/"
+    : "https://checkout.paycom.uz/";
+  return order.paymentUrl?.startsWith(host) ? order.paymentUrl : "";
+}
+
 async function submit() {
   let attempt = sessionStorage.getItem("checkoutAttempt");
   if (!attempt) {
@@ -156,8 +185,8 @@ async function submit() {
     );
     sessionStorage.removeItem("checkoutAttempt");
     state.cart = [];
-    if (order.paymentUrl && new URL(order.paymentUrl).protocol === "https:")
-      location.assign(order.paymentUrl);
+    if (paymeUrl(order) && !order.paymentTestMode)
+      location.assign(paymeUrl(order));
     else router.push("/orders/" + encodeURIComponent(order.id));
   } catch (e) {
     if (e.status !== 409) throw e;
@@ -326,7 +355,7 @@ const ready = computed(
                       await price();
                     })
                   "
-                />{{ p.name }}</label
+                />{{ paymentLabel(p) }}</label
               >
             </fieldset>
             <p v-for="line in quote.lines">
@@ -353,10 +382,12 @@ const ready = computed(
         </p>
         <article v-for="order in data.items" :key="order.id" class="order-row">
           <div>
-            <strong>{{ order.number }}</strong><time
-              :datetime="order.createdAt"
-              >{{ dates.format(new Date(order.createdAt)) }}</time
-            >
+            <strong>{{ order.number }}</strong><small
+              v-if="order.payment === 'payme'"
+              >Payme · {{ paymentState(order) }}</small
+            ><time :datetime="order.createdAt">{{
+              dates.format(new Date(order.createdAt))
+            }}</time>
           </div>
           <span class="badge" :class="order.status">{{ order.status }}</span>
           <div>
@@ -466,7 +497,23 @@ const ready = computed(
           </li>
         </ol>
         <p v-if="data.status === 'cancelled'">This order was cancelled.</p>
-        <p>{{ data.status }} · Payment {{ data.paymentStatus }}</p>
+        <section v-if="data.payment === 'payme'" class="payme-status">
+          <strong>Payme · {{ paymentState(data) }}</strong>
+          <template v-if="data.paymentStatus === 'pending'">
+            <p v-if="data.paymentTestMode">Test mode · Payme sinov rejimi</p>
+            <a
+              v-if="paymeUrl(data)"
+              :href="paymeUrl(data)"
+              referrerpolicy="no-referrer"
+              >Pay now · To‘lash</a
+            >
+            <p v-else>Payment unavailable. Please contact the store.</p>
+            <button v-if="error" @click="run(loadOrder)">
+              Refresh payment status
+            </button>
+          </template>
+        </section>
+        <p v-else>{{ data.status }} · Payment {{ data.paymentStatus }}</p>
         <p v-for="i in data.items">
           {{ i.quantity }} × {{ i.name }} · {{ money(i.amount, data.currency) }}
         </p>
@@ -486,6 +533,26 @@ const ready = computed(
 </template>
 
 <style scoped>
+.payme-status {
+  background: #f1faf1;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+}
+.payme-status a {
+  display: block;
+  width: fit-content;
+  margin-top: 0.75rem;
+  background: #20732c;
+  color: white;
+  padding: 0.65rem 1.2rem;
+  border-radius: 2rem;
+  font-weight: 600;
+}
+.order-row small {
+  max-width: 13rem;
+  overflow-wrap: anywhere;
+}
 .account-link {
   color: #267329;
   font-weight: 600;
