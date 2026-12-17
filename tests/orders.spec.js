@@ -31,7 +31,15 @@ test("customer pages through orders and tracks a shipment", async ({
                 id: 11 - i,
                 number: "EC-" + (1011 - i),
               }))
-            : [order];
+            : [
+                {
+                  ...order,
+                  items: [
+                    { name: "Pears", quantity: 1, variantLabel: "500 g" },
+                    { name: "Pears", quantity: 1, variantLabel: "1 kg" },
+                  ],
+                },
+              ];
         return route.fulfill({
           json: { items, page: current, limit: 10, total: 11 },
         });
@@ -59,6 +67,10 @@ test("customer pages through orders and tracks a shipment", async ({
   await expect(row).toHaveCount(1);
   await expect(row).toContainText("EC-1001");
   await expect(row).toContainText("2 items");
+  await expect(row.locator(".order-line")).toHaveText([
+    "1 × Pears · 500 g",
+    "1 × Pears · 1 kg",
+  ]);
   await expect(row).toContainText("475");
   await row.getByRole("link", { name: "Batafsil / Kuzatish" }).click();
   await expect(page).toHaveURL(/\/orders\/1$/);

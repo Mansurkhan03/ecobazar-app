@@ -404,6 +404,14 @@ const ready = computed(
             ><time :datetime="order.createdAt">{{
               dates.format(new Date(order.createdAt))
             }}</time>
+            <small
+              v-for="(item, index) in order.items"
+              :key="index"
+              class="order-line"
+            >
+              {{ item.quantity }} × {{ item.name
+              }}<span v-if="item.variantLabel"> · {{ item.variantLabel }}</span>
+            </small>
           </div>
           <span class="badge" :class="order.status">{{ order.status }}</span>
           <div>
@@ -565,6 +573,13 @@ const ready = computed(
   padding: 0.65rem 1.2rem;
   border-radius: 2rem;
   font-weight: 600;
+}
+.order-row .order-line {
+  margin-top: 0.3rem;
+}
+.order-line span {
+  color: #245d29;
+  font-weight: 500;
 }
 .order-row small {
   max-width: 13rem;
