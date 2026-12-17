@@ -60,8 +60,10 @@ test('locks billing inputs while a delivery quote is being calculated', async ({
 
 for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verified return':'Payme production redirect with intercepted checkout',async({page})=>{
  let paid=false
- const order={id:7,number:'EC-7',payment:'payme',paymentStatus:'pending',paymentUrl:sandbox?'https://checkout.test.paycom.uz/test':'https://checkout.paycom.uz/test',paymentTestMode:sandbox,status:'placed',items:[],total:26000,deliveryFee:4500,currency:'UZS'}
- await page.route('https://checkout.paycom.uz/**',route=>route.fulfill({contentType:'text/html',body:'Intercepted checkout'}))
+ const host=sandbox?'https://test.paycom.uz':'https://checkout.paycom.uz'
+ const payload=btoa('m=sandbox-shop;ac.order_id=7;a=26000;c=http://127.0.0.1:5185/#/orders/7')
+ const order={id:7,number:'EC-7',payment:'payme',paymentStatus:'pending',paymentUrl:host+'/'+payload,paymentTestMode:sandbox,status:'placed',items:[],total:26000,deliveryFee:4500,currency:'UZS'}
+ await page.route(host+'/**',route=>route.fulfill({contentType:'text/html',body:'Intercepted checkout'}))
  await page.addInitScript(()=>sessionStorage.setItem('access','buyer'))
  await page.route('**/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname.slice(4)
@@ -88,6 +90,9 @@ for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verifi
  }
  await expect(page.getByText(/Test mode/)).toBeVisible()
  await expect(page.getByRole('link',{name:/Pay now/})).toHaveAttribute('href',order.paymentUrl)
+ await page.getByRole('link',{name:/Pay now/}).click()
+ await expect(page).toHaveURL(order.paymentUrl)
+ await expect(page.getByText('Intercepted checkout')).toBeVisible()
  await page.goto('http://127.0.0.1:5185/#/orders/7?paid=true')
  await expect(page.getByText(/Pending payment/)).toBeVisible()
  paid=true

@@ -161,7 +161,7 @@ function paymentState(order) {
 function paymeUrl(order) {
   if (order.payment !== "payme" || order.paymentStatus !== "pending") return "";
   const host = order.paymentTestMode
-    ? "https://checkout.test.paycom.uz/"
+    ? "https://test.paycom.uz/"
     : "https://checkout.paycom.uz/";
   return order.paymentUrl?.startsWith(host) ? order.paymentUrl : "";
 }
