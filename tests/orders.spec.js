@@ -75,3 +75,75 @@ test("email link retains the order destination through sign-in", async ({
     .poll(() => decodeURIComponent(page.url()))
     .toContain("#/login?next=/orders/42");
 });
+
+test("track a delivery and return a selected quantity", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("access", "buyer"));
+  const order = {
+    id: 5,
+    number: "EC-5",
+    carrier: "Local courier",
+    trackingNumber: "UZ-123",
+    trackingUrl: "https://carrier.example/UZ-123",
+    status: "delivered",
+    paymentStatus: "paid",
+    items: [
+      {
+        id: 2,
+        name: "Apples",
+        quantity: 2,
+        amount: 30000,
+        returnableQuantity: 2,
+      },
+    ],
+    deliveryFee: 0,
+    total: 30000,
+    currency: "UZS",
+    returns: [],
+    refunds: [],
+  };
+  await page.route("**/api/**", async (r) => {
+    const req = r.request(),
+      path = new URL(req.url()).pathname;
+    if (path === "/api/orders/5/returns") {
+      expect(req.postDataJSON()).toEqual({
+        items: [{ orderItem: 2, quantity: 1, reason: "Too many" }],
+      });
+      order.returns.push({
+        id: 9,
+        status: "requested",
+        items: [
+          { orderItem: 2, name: "Apples", quantity: 1, reason: "Too many" },
+        ],
+      });
+      order.items[0].returnableQuantity = 1;
+      return r.fulfill({ status: 201, json: order.returns[0] });
+    }
+    return r.fulfill({
+      json:
+        path === "/api/orders/5"
+          ? order
+          : path === "/api/cart"
+            ? { items: [] }
+            : [],
+    });
+  });
+  await page.goto("http://127.0.0.1:5185/#/orders/5");
+  await expect(
+    page.getByRole("link", { name: /Track shipment/ }),
+  ).toHaveAttribute("href", order.trackingUrl);
+  await page.getByRole("button", { name: /Return request/ }).click();
+  await page.getByLabel(/Apples/).check();
+  await expect(page.getByLabel("Quantity")).toHaveAttribute("max", "2");
+  await page.getByLabel("Reason").fill("Too many");
+  await page.getByRole("button", { name: "Submit return" }).click();
+  await expect(page.getByText("Return #9 · requested")).toBeVisible();
+  order.refunds.push({
+    id: 1,
+    status: "completed",
+    amount: 15000,
+    currency: "UZS",
+    reason: "Returned",
+  });
+  await page.getByRole("button", { name: "Refresh status" }).click();
+  await expect(page.getByText(/Refund · completed/)).toBeVisible();
+});

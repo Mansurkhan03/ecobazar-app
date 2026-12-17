@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import OrderService from "./OrderService.vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, state, sync, money, clearSession } from "./api";
 const route = useRoute(),
@@ -200,9 +201,17 @@ async function submit() {
 let timer,
   active = true;
 async function loadOrder() {
+  clearTimeout(timer);
   data.value = await api("/orders/" + encodeURIComponent(route.params.id));
-  if (active && data.value.paymentStatus === "pending")
-    timer = setTimeout(() => run(loadOrder), 5000);
+  if (
+    active &&
+    (data.value.paymentStatus === "pending" ||
+      ["shipped", "delivered"].includes(data.value.status))
+  )
+    timer = setTimeout(
+      () => run(loadOrder),
+      data.value.paymentStatus === "pending" ? 5000 : 30000,
+    );
 }
 onUnmounted(() => {
   active = false;
@@ -522,8 +531,8 @@ const ready = computed(
           {{ money(data.deliveryFee, data.currency) }}
         </p>
         <b>Total {{ money(data.total, data.currency) }}</b>
-      </div></template
-    >
+        <OrderService :order="data" @refresh="run(loadOrder)" /></div
+    ></template>
     <template v-else
       ><h1>{{ data?.title || route.params.slug }}</h1>
       <p class="copy">{{ data?.body }}</p></template

@@ -27,3 +27,5 @@ The storefront follows the fourth Shopery homepage (Figma frame 500:1101), inclu
 Shared project requirements and implementation plans are preserved in the ecobazar-api repository under docs/project/ and plans/. Copy .env.example to .env.local for local public configuration.
 
 Payme appears for eligible UZS quotes. The API supplies the redirect, and test mode offers an explicit Pay now link. Tracking always reloads the server order, including on return from Payme. Keep merchant keys on the server.
+
+Open an order to track the parcel and request a return after delivery. Select items, quantities and reasons. Return and refund statuses refresh automatically on delivered orders or via Refresh status.
