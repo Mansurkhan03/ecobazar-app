@@ -318,9 +318,14 @@ const ready = computed(
         </form>
         <aside class="summary-box">
           <h2>Order Summary</h2>
-          <div class="receipt-item" v-for="x in state.cart" :key="x.product.id">
+          <div
+            class="receipt-item"
+            v-for="x in state.cart"
+            :key="x.product.variantId ?? x.product.id"
+          >
             <img :src="x.product.images[0]" alt="" /><span
-              >{{ x.product.name }} × {{ x.quantity }}</span
+              >{{ x.product.name }} {{ x.product.variantLabel }} ×
+              {{ x.quantity }}</span
             ><b>{{
               money(x.product.price * x.quantity, x.product.currency)
             }}</b>
@@ -524,7 +529,8 @@ const ready = computed(
         </section>
         <p v-else>{{ data.status }} · Payment {{ data.paymentStatus }}</p>
         <p v-for="i in data.items">
-          {{ i.quantity }} × {{ i.name }} · {{ money(i.amount, data.currency) }}
+          {{ i.quantity }} × {{ i.name }} {{ i.variantLabel }} {{ i.sku }} ·
+          {{ money(i.amount, data.currency) }}
         </p>
         <p>
           {{ data.address }} · Delivery

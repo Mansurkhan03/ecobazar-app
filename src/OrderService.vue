@@ -38,7 +38,7 @@ async function submit() {
   try {
     await api("/orders/" + props.order.id + "/returns", "POST", {
       items: selected.value.map((i) => ({
-        orderItem: i.id,
+        orderItem: i.orderItem ?? i.id,
         quantity: i.requested,
         reason: i.reason.trim(),
       })),
@@ -83,9 +83,14 @@ async function submit() {
     </button>
     <form v-if="open" @submit.prevent="submit">
       <p>Select items to return</p>
-      <fieldset v-for="item in lines" :key="item.id" :disabled="saving">
+      <fieldset
+        v-for="item in lines"
+        :key="item.orderItem ?? item.id"
+        :disabled="saving"
+      >
         <label class="select-item"
-          ><input type="checkbox" v-model="item.selected" />{{ item.name }} ({{
+          ><input type="checkbox" v-model="item.selected" />{{ item.name }}
+          {{ item.variantLabel }} ({{
             item.returnableQuantity
           }}
           available)</label
@@ -116,7 +121,8 @@ async function submit() {
     <article v-for="entry in order.returns" :key="entry.id">
       <strong>Return #{{ entry.id }} · {{ entry.status }}</strong>
       <p v-for="line in entry.items" :key="line.orderItem">
-        {{ line.quantity }} × {{ line.name }} · {{ line.reason }}
+        {{ line.quantity }} × {{ line.name }} {{ line.variantLabel }} ·
+        {{ line.reason }}
       </p>
     </article>
     <article v-for="refund in order.refunds" :key="refund.id">

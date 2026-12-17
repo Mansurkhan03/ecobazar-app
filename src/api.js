@@ -135,6 +135,7 @@ export async function change(kind, p, quantity = 1) {
       if (!demo) {
         await api("/cart/items/" + encodeURIComponent(p.id), "PUT", {
           quantity,
+          variantId: p.variantId,
         });
         await sync();
       } else {

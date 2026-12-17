@@ -1,4 +1,5 @@
 <script setup>
+import VariantPicker from "./VariantPicker.vue";
 import HomeIntro from "./HomeIntro.vue";
 import HomeStories from "./HomeStories.vue";
 import HomeOffers from "./HomeOffers.vue";
@@ -18,7 +19,7 @@ const route = useRoute(),
   router = useRouter(),
   path = route.path,
   items = ref([]),
-  detail = ref(),
+  source = ref(),
   cats = ref([]),
   total = ref(0),
   err = ref(""),
@@ -28,8 +29,29 @@ const route = useRoute(),
   rating = ref(5),
   comment = ref("");
 const filtersOpen = ref(true);
+const choices = ref({});
+function selected(p) {
+  const v =
+    p?.variants?.find(
+      (v) => v.id === choices.value[p.id] && v.stockQuantity > 0,
+    ) ??
+    p?.variants?.find((v) => v.stockQuantity > 0) ??
+    p?.variants?.[0];
+  return v
+    ? {
+        ...p,
+        variantId: v.id,
+        variantLabel: v.label,
+        sku: v.sku,
+        price: v.price,
+        stock: v.stockQuantity,
+        unit: v.unit,
+      }
+    : p;
+}
+const detail = computed(() => selected(source.value));
 const shown = computed(() =>
-  path === "/wishlist" ? state.wishlist : items.value,
+  (path === "/wishlist" ? state.wishlist : items.value).map(selected),
 );
 function filter(key, value) {
   router.push({
@@ -41,7 +63,9 @@ function add(p, n) {
   change(
     "cart",
     p,
-    (state.cart.find((x) => x.product.id === p.id)?.quantity || 0) + n,
+    (state.cart.find(
+      (x) => x.product.id === p.id && x.product.variantId === p.variantId,
+    )?.quantity || 0) + n,
   );
 }
 function wish(p) {
@@ -63,7 +87,7 @@ async function review() {
 }
 onMounted(async () => {
   try {
-    if (route.params.id) detail.value = await product(route.params.id);
+    if (route.params.id) source.value = await product(route.params.id);
     else if (["/", "/shop"].includes(path)) {
       const [result, list] = await Promise.all([
         catalog(route.query),
@@ -99,7 +123,14 @@ onMounted(async () => {
       <h1>{{ detail.name }}</h1>
       <b>{{ money(detail.price, detail.currency) }} / {{ detail.unit }}</b>
       <p>{{ detail.description }}</p>
-      <p>{{ detail.stock }} available</p>
+      <VariantPicker
+        :product="detail"
+        @select="
+          choices[detail.id] = $event;
+          quantity = 1;
+        "
+      />
+      <p v-if="!detail.variants?.length">{{ detail.stock }} available</p>
       <label
         >Quantity
         <input
@@ -108,7 +139,9 @@ onMounted(async () => {
           min="1"
           :max="detail.stock" /></label
       ><button
-        :disabled="!detail.stock || state.busy || quantity < 1"
+        :disabled="
+          !detail.stock || state.busy || quantity < 1 || quantity > detail.stock
+        "
         @click="add(detail, quantity)"
       >
         Add to cart
@@ -139,8 +172,13 @@ onMounted(async () => {
         <RouterLink class="item-name" :to="'/product/' + p.id"
           ><img :src="p.images[0]" alt="" />
           <h3>{{ p.name }}</h3></RouterLink
-        ><b>{{ money(p.price, p.currency) }}</b
-        ><span
+        >
+        <div>
+          <VariantPicker :product="p" @select="choices[p.id] = $event" /><b>{{
+            money(p.price, p.currency)
+          }}</b>
+        </div>
+        <span
           ><em :class="{ sold: !p.stock }">{{
             p.stock ? "In Stock" : "Out of Stock"
           }}</em></span
@@ -170,11 +208,14 @@ onMounted(async () => {
           <span>Product</span><span>Price</span><span>Quantity</span
           ><span>Subtotal</span><span></span>
         </div>
-        <article class="basket-row" v-for="x in state.cart" :key="x.product.id">
+        <article
+          class="basket-row"
+          v-for="x in state.cart"
+          :key="x.product.variantId ?? x.product.id"
+        >
           <RouterLink class="item-name" :to="'/product/' + x.product.id"
-            ><img :src="x.product.images[0]" alt="" />{{
-              x.product.name
-            }}</RouterLink
+            ><img :src="x.product.images[0]" alt="" />{{ x.product.name }}
+            {{ x.product.variantLabel }}</RouterLink
           ><span>{{ money(x.product.price, x.product.currency) }}</span>
           <div class="stepper">
             <button
@@ -309,6 +350,7 @@ onMounted(async () => {
           >
           <h3>{{ p.name }}</h3></RouterLink
         >
+        <VariantPicker :product="p" @select="choices[p.id] = $event" />
         <div class="row">
           <b>{{ money(p.price, p.currency) }}</b><button
             :disabled="state.busy || !p.stock"
