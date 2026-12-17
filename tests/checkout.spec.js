@@ -18,7 +18,7 @@ test('reconfirms changed delivery and recovers the same pending order',async({pa
   if(path==='/orders/one')return route.fulfill({json:{reference:'ORDER-1',status:'Placed',paymentStatus:++reads===1?'pending':'paid',items:[],address:'Market Street',deliveryFee:150,total:550,currency:'USD'}})
   return route.abort()
  })
- await page.goto('http://127.0.0.1:5185/#/checkout')
+ await page.goto('http://127.0.0.1:5185/checkout')
  await page.getByLabel('Delivery address').fill('Market Street')
  await page.getByRole('button',{name:'Check delivery options'}).click()
  const confirm=page.getByRole('button',{name:'Confirm order'})
@@ -45,7 +45,7 @@ test('locks billing inputs while a delivery quote is being calculated', async ({
       json: { id: 'quote', deliveries: [], payments: [], total: 0, currency: 'USD', lines: [] },
     })
   })
-  await page.goto('http://127.0.0.1:5185/#/checkout')
+  await page.goto('http://127.0.0.1:5185/checkout')
   const address = page.getByLabel('Delivery address')
   await address.fill('Market Street')
   await page.getByRole('button', { name: 'Check delivery options' }).click()
@@ -61,7 +61,7 @@ test('locks billing inputs while a delivery quote is being calculated', async ({
 for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verified return':'Payme production redirect with intercepted checkout',async({page})=>{
  let paid=false
  const host=sandbox?'https://test.paycom.uz':'https://checkout.paycom.uz'
- const payload=btoa('m=sandbox-shop;ac.order_id=7;a=26000;c=http://127.0.0.1:5185/#/orders/7')
+ const payload=btoa('m=sandbox-shop;ac.order_id=7;a=26000;c=http://127.0.0.1:5185/orders/7')
  const order={id:7,number:'EC-7',payment:'payme',paymentStatus:'pending',paymentUrl:host+'/'+payload,paymentTestMode:sandbox,status:'placed',items:[],total:26000,deliveryFee:4500,currency:'UZS'}
  await page.route(host+'/**',route=>route.fulfill({contentType:'text/html',body:'Intercepted checkout'}))
  await page.addInitScript(()=>sessionStorage.setItem('access','buyer'))
@@ -77,7 +77,7 @@ for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verifi
   if(path==='/orders/7')return route.fulfill({json:paid?{...order,paymentStatus:'paid'}:order})
   return route.abort()
  })
- await page.goto('http://127.0.0.1:5185/#/checkout')
+ await page.goto('http://127.0.0.1:5185/checkout')
  await page.getByLabel('Delivery address').fill('Tashkent')
  await page.getByRole('button',{name:'Check delivery options'}).click()
  await expect(page.getByLabel(/Cash on delivery/)).toBeVisible()
@@ -93,7 +93,7 @@ for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verifi
  await page.getByRole('link',{name:/Pay now/}).click()
  await expect(page).toHaveURL(order.paymentUrl)
  await expect(page.getByText('Intercepted checkout')).toBeVisible()
- await page.goto('http://127.0.0.1:5185/#/orders/7?paid=true')
+ await page.goto('http://127.0.0.1:5185/orders/7?paid=true')
  await expect(page.getByText(/Pending payment/)).toBeVisible()
  paid=true
  await page.reload()

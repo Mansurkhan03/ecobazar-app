@@ -10,7 +10,7 @@ test('choose available pack on card and detail',async({page})=>{
  }
  await r.fulfill({json:path==='/api/products'?{items:[product],total:1}:path==='/api/products/1'?product:path==='/api/cart'?{items:cart}:[]})
  })
- await page.goto('http://127.0.0.1:5185/#/shop')
+ await page.goto('http://127.0.0.1:5185/shop')
  await expect(page.getByRole('button',{name:'250 g'})).toBeDisabled()
  await expect(page.locator('.packs')).toContainText('APPLE-1')
  await page.getByRole('button',{name:'1 kg'}).click()

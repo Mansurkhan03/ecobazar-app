@@ -1,4 +1,5 @@
 <script setup>
+import { useProductMeta } from "./seo";
 import VariantPicker from "./VariantPicker.vue";
 import HomeIntro from "./HomeIntro.vue";
 import HomeStories from "./HomeStories.vue";
@@ -50,6 +51,7 @@ function selected(p) {
     : p;
 }
 const detail = computed(() => selected(source.value));
+useProductMeta(detail);
 const shown = computed(() =>
   (path === "/wishlist" ? state.wishlist : items.value).map(selected),
 );
@@ -87,8 +89,13 @@ async function review() {
 }
 onMounted(async () => {
   try {
-    if (route.params.id) source.value = await product(route.params.id);
-    else if (["/", "/shop"].includes(path)) {
+    if (route.params.id) {
+      const item = await product(route.params.id);
+      source.value = {
+        ...item,
+        variants: item.variants?.filter((v) => v.isActive !== false),
+      };
+    } else if (["/", "/shop"].includes(path)) {
       const [result, list] = await Promise.all([
         catalog(route.query),
         categories(),

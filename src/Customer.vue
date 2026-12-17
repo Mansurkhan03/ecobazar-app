@@ -72,7 +72,9 @@ async function authenticate() {
   }
   if (path === "/reset") {
     await api("/auth/reset", "POST", {
-      token: route.query.token,
+      token:
+        new URLSearchParams(route.hash.slice(1)).get("token") ??
+        route.query.token,
       password: password.value,
     });
     router.push("/login");

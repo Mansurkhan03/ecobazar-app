@@ -10,7 +10,7 @@ for (const width of [1920, 390]) {
       sessionStorage.setItem('access','test')
     })
     for (const [route,selector] of [['shop','.shop-list>.grid'],['wishlist','.wish-row:not(.column-head)'],['cart','.order-layout'],['checkout','.billing-grid']]) {
-      await page.goto('/#/'+route)
+      await page.goto('/'+route)
       await expect(page.locator(selector).first()).toBeVisible()
       await page.evaluate(()=>document.fonts.ready)
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)

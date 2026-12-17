@@ -12,8 +12,8 @@ These proposed JSON operations need confirmation against the deployed Symfony re
 - POST /auth/login takes email and password and returns token. Send it as a bearer token. Registration accepts email and password, recovery accepts email, and reset accepts token and password. Logout invalidates the session. Field validation responses carry violations with propertyPath and message.
 - GET /me returns name, addresses and order summaries. PATCH /me accepts name. POST /me/addresses and PUT /me/addresses/{id} accept address text. DELETE removes an address. GET /wishlist returns products. PUT or DELETE /wishlist/{productId} sets membership.
 - GET /cart returns items containing product and quantity. PUT /cart/items/{productId} accepts quantity (zero removes). Return current prices, quantities and availability after a write.
-- POST /checkout/quote accepts address and selected delivery and payment IDs. Return eligible deliveries and payments as id/name pairs, selected IDs, item and fee lines with label and amount, total, currency and a quote id. POST /orders accepts quoteId and an Idempotency-Key. Return 409 with detail when reconfirmation is required. Retries with the original key and quote must recover the same order. Return id and optionally the provider's HTTPS paymentUrl. Configure the provider return address to open /#/orders/{id}.
-- Buyurtmalarim at `/#/account/orders` uses GET /orders?page=1&limit=10. Pages list only the signed-in customer’s orders, newest first. Placement and shipment emails link to `/#/orders/{id}` and preserve the destination through login.
+- POST /checkout/quote accepts address and selected delivery and payment IDs. Return eligible deliveries and payments as id/name pairs, selected IDs, item and fee lines with label and amount, total, currency and a quote id. POST /orders accepts quoteId and an Idempotency-Key. Return 409 with detail when reconfirmation is required. Retries with the original key and quote must recover the same order. Return id and optionally the provider's HTTPS paymentUrl. Configure the provider return address to open /orders/{id}.
+- Buyurtmalarim at `/account/orders` uses GET /orders?page=1&limit=10. Pages list only the signed-in customer’s orders, newest first. Placement and shipment emails link to `/orders/{id}` and preserve the destination through login.
 - GET /orders/{id} returns number, reference, trackingUrl, status, paymentStatus, immutable items (name, quantity and amount), deliveryFee, address, total and currency. Pending payment is checked again while the order page is open. GET /content/{slug} supplies the published title and plain-text body for contact, FAQ, privacy, delivery and returns.
 
 ## Verification and release
@@ -29,3 +29,11 @@ Shared project requirements and implementation plans are preserved in the ecobaz
 Payme appears for eligible UZS quotes. The API supplies the redirect, and test mode offers an explicit Pay now link. Tracking always reloads the server order, including on return from Payme. Keep merchant keys on the server.
 
 Open an order to track the parcel and request a return after delivery. Select items, quantities and reasons. Return and refund statuses refresh automatically on delivered orders or via Refresh status.
+
+## Clean links and discovery
+
+Serve the app at the origin root. Product links use /product/{id}. Readable /product/{id}-name aliases and old hash bookmarks resolve to that route. The browser renders metadata and variant offers after loading the product. Crawlers without JavaScript see only the initial HTML.
+
+Set VITE_STOREFRONT_URL to the API's STOREFRONT_URL (the public shop origin) and VITE_API_URL to the absolute public API base ending in /api before building. Netlify builds may use URL for the robots origin. Deploy dist including the generated robots.txt and _redirects. The sitemap proxy must run before the SPA fallback. If the API base is relative, route /api separately on the host and set VITE_API_ORIGIN for the local sitemap proxy. For Vite preview, supply the same environment as the build. The unconfigured robots template is for localhost only.
+
+For self-hosting, use deploy/Caddyfile with STOREFRONT_HOST and API_HOST or include deploy/nginx.conf in the storefront HTTPS server after replacing its example API hostname. These templates assume a separate API origin. Keep existing API and admin hosts separate. Check /robots.txt, /sitemap.xml and a direct /product/{id} reload after deployment.

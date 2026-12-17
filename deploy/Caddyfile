@@ -1,0 +1,14 @@
+{$STOREFRONT_HOST} {
+    root * /srv/ecobazar/dist
+    encode gzip
+    handle /sitemap.xml {
+        rewrite * /api/sitemap.xml
+        reverse_proxy https://{$API_HOST} {
+            header_up Host {upstream_hostport}
+        }
+    }
+    handle {
+        try_files {path} /index.html
+        file_server
+    }
+}

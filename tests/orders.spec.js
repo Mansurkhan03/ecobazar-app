@@ -49,7 +49,7 @@ test("customer pages through orders and tracks a shipment", async ({
         return route.abort();
     }
   });
-  await page.goto("http://127.0.0.1:5185/#/account/orders");
+  await page.goto("http://127.0.0.1:5185/account/orders");
   await expect(
     page.getByRole("heading", { name: "Buyurtmalarim" }),
   ).toBeVisible();
@@ -61,7 +61,7 @@ test("customer pages through orders and tracks a shipment", async ({
   await expect(row).toContainText("2 items");
   await expect(row).toContainText("475");
   await row.getByRole("link", { name: "Batafsil / Kuzatish" }).click();
-  await expect(page).toHaveURL(/#\/orders\/1$/);
+  await expect(page).toHaveURL(/\/orders\/1$/);
   await expect(page.getByRole("heading", { name: "EC-1001" })).toBeVisible();
   await expect(page.locator('[aria-current="step"]')).toHaveText("shipped");
   await expect(page.getByText(/Pears/)).toBeVisible();
@@ -70,10 +70,10 @@ test("customer pages through orders and tracks a shipment", async ({
 test("email link retains the order destination through sign-in", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:5185/#/orders/42");
+  await page.goto("http://127.0.0.1:5185/orders/42");
   await expect
     .poll(() => decodeURIComponent(page.url()))
-    .toContain("#/login?next=/orders/42");
+    .toContain("/login?next=/orders/42");
 });
 
 test("track a delivery and return a selected quantity", async ({ page }) => {
@@ -127,7 +127,7 @@ test("track a delivery and return a selected quantity", async ({ page }) => {
             : [],
     });
   });
-  await page.goto("http://127.0.0.1:5185/#/orders/5");
+  await page.goto("http://127.0.0.1:5185/orders/5");
   await expect(
     page.getByRole("link", { name: /Track shipment/ }),
   ).toHaveAttribute("href", order.trackingUrl);
