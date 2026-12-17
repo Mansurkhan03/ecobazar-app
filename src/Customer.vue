@@ -121,7 +121,32 @@ function invalidate() {
   message.value = "";
   sessionStorage.removeItem("checkoutAttempt");
 }
+const promoInput = ref(""),
+  appliedCode = ref(""),
+  promoError = ref("");
+function rejectPromo(e) {
+  if (!e.data?.code?.startsWith("promo_")) return false;
+  invalidate();
+  promoError.value = e.message;
+  appliedCode.value = "";
+  return true;
+}
+async function changePromo(remove = false) {
+  invalidate();
+  promoError.value = "";
+  if (remove) promoInput.value = "";
+  appliedCode.value = promoInput.value.trim();
+  await price();
+}
 async function price() {
+  try {
+    await requestQuote();
+  } catch (e) {
+    if (!rejectPromo(e)) throw e;
+    await requestQuote();
+  }
+}
+async function requestQuote() {
   quote.value = await api("/checkout/quote", "POST", {
     address: [
       billing.value.first,
@@ -136,6 +161,7 @@ async function price() {
       .join(", "),
     delivery: delivery.value || undefined,
     payment: payment.value || undefined,
+    promoCode: appliedCode.value || undefined,
   });
   delivery.value = quote.value.delivery || "";
   payment.value = quote.value.payment || "";
@@ -175,6 +201,7 @@ async function submit() {
     attempt = JSON.stringify({
       key: crypto.randomUUID(),
       quoteId: quote.value.id,
+      promoCode: quote.value.promoCode || undefined,
     });
     sessionStorage.setItem("checkoutAttempt", attempt);
   }
@@ -183,7 +210,7 @@ async function submit() {
     const order = await api(
       "/orders",
       "POST",
-      { quoteId: pending.quoteId },
+      { quoteId: pending.quoteId, promoCode: pending.promoCode },
       { "Idempotency-Key": pending.key },
     );
     sessionStorage.removeItem("checkoutAttempt");
@@ -192,8 +219,15 @@ async function submit() {
       location.assign(paymeUrl(order));
     else router.push("/orders/" + encodeURIComponent(order.id));
   } catch (e) {
+    if (rejectPromo(e)) {
+      promoInput.value = pending.promoCode || "";
+      if (address.value) await requestQuote();
+      return;
+    }
     if (e.status !== 409) throw e;
     invalidate();
+    appliedCode.value = pending.promoCode || "";
+    promoInput.value = appliedCode.value;
     await price();
     message.value =
       e.data?.detail ||
@@ -234,7 +268,12 @@ onMounted(() =>
   }),
 );
 const ready = computed(
-  () => quote.value?.id && delivery.value && payment.value,
+  () =>
+    !promoError.value &&
+    !(!quote.value?.promoCode && promoInput.value.trim()) &&
+    quote.value?.id &&
+    delivery.value &&
+    payment.value,
 );
 </script>
 <template>
@@ -332,6 +371,32 @@ const ready = computed(
               money(x.product.price * x.quantity, x.product.currency)
             }}</b>
           </div>
+          <div class="coupon" v-if="quote || promoError">
+            <label
+              >Promo code<input
+                v-model="promoInput"
+                maxlength="64"
+                :disabled="busy || !!quote?.promoCode"
+                @keydown.enter.prevent="
+                  promoInput.trim() && !quote?.promoCode && run(changePromo)
+                "
+            /></label>
+            <button
+              v-if="!quote?.promoCode"
+              :disabled="busy || !promoInput.trim()"
+              @click="run(changePromo)"
+            >
+              Apply · Qo‘llash
+            </button>
+            <button
+              v-if="quote?.promoCode || promoError"
+              :disabled="busy"
+              @click="run(() => changePromo(true))"
+            >
+              Remove · O‘chirish
+            </button>
+            <span v-if="promoError" role="alert">{{ promoError }}</span>
+          </div>
           <p v-if="!quote">
             Delivery and payment options appear after checking your address.
           </p>
@@ -374,9 +439,24 @@ const ready = computed(
                 />{{ paymentLabel(p) }}</label
               >
             </fieldset>
-            <p v-for="line in quote.lines">
-              {{ line.label }} · {{ money(line.amount, quote.currency) }}
-            </p>
+            <template v-if="quote.subtotalBeforeDiscount != null">
+              <p>
+                Subtotal
+                <b>{{ money(quote.subtotalBeforeDiscount, quote.currency) }}</b>
+              </p>
+              <p v-if="quote.promoCode" class="saving">
+                Discount ({{ quote.promoCode }})
+                <b>{{ money(-quote.discountAmount, quote.currency) }}</b>
+              </p>
+              <p v-if="quote.delivery">
+                Shipping <b>{{ money(quote.deliveryFee, quote.currency) }}</b>
+              </p>
+            </template>
+            <template v-else
+              ><p v-for="line in quote.lines">
+                {{ line.label }} · {{ money(line.amount, quote.currency) }}
+              </p></template
+            >
             <h2>Total {{ money(quote.total, quote.currency) }}</h2>
             <button :disabled="busy || !ready" @click="run(submit)">
               Confirm order
@@ -399,7 +479,11 @@ const ready = computed(
         <article v-for="order in data.items" :key="order.id" class="order-row">
           <div>
             <strong>{{ order.number }}</strong><small
-              v-if="order.payment === 'payme'"
+              v-if="order.promoCode"
+              class="saving"
+              >{{ order.promoCode }} ·
+              {{ money(-order.discountAmount, order.currency) }}</small
+            ><small v-if="order.payment === 'payme'"
               >Payme · {{ paymentState(order) }}</small
             ><time :datetime="order.createdAt">{{
               dates.format(new Date(order.createdAt))
@@ -542,6 +626,15 @@ const ready = computed(
           {{ i.quantity }} × {{ i.name }} {{ i.variantLabel }} {{ i.sku }} ·
           {{ money(i.amount, data.currency) }}
         </p>
+        <template v-if="data.promoCode">
+          <p>
+            Subtotal {{ money(data.subtotalBeforeDiscount, data.currency) }}
+          </p>
+          <p class="saving">
+            Discount ({{ data.promoCode }})
+            {{ money(-data.discountAmount, data.currency) }}
+          </p>
+        </template>
         <p>
           {{ data.address }} · Delivery
           {{ money(data.deliveryFee, data.currency) }}
@@ -653,5 +746,36 @@ const ready = computed(
   .stages {
     font-size: 0.75rem;
   }
+}
+</style>
+
+<style scoped>
+.summary-box .saving,
+.panel .saving {
+  color: #137434;
+  font-weight: 600;
+}
+.coupon {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 18px 0;
+}
+.coupon label {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.coupon input {
+  width: 100%;
+  text-transform: uppercase;
+}
+.coupon button {
+  font-size: 13px;
+  padding: 12px 16px;
+}
+.coupon [role="alert"] {
+  width: 100%;
+  color: #ae2929;
 }
 </style>
