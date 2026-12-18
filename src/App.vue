@@ -49,7 +49,7 @@ onMounted(() => sync().catch((e) => (state.notice = e.message)));
         "
         to="/cart"
         ><img src="/shopery/528ca.svg" alt="" /><span
-          >Shopping cart:<b>{{
+          >Shopping cart<b v-if="$route.path !== '/checkout'">{{
             money(
               state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
               state.cart[0]?.product.currency || "USD",

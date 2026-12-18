@@ -28,6 +28,17 @@ test("reviews, corrects and removes a coupon before confirming the discounted or
       return route.fulfill({
         json: {
           ...snapshot,
+          items: [
+            {
+              variantId: 2,
+              title: "Apples",
+              unitPrice: 20000,
+              quantity: 1,
+              lineTotal: 20000,
+            },
+          ],
+          subtotal: 20000,
+          shippingFee: 1000,
           ...(!code
             ? { promoCode: null, total: 21000, discountAmount: 0 }
             : {}),
@@ -40,7 +51,11 @@ test("reviews, corrects and removes a coupon before confirming the discounted or
       });
     }
     if (path === "/orders") {
-      expect(req.postDataJSON()).toEqual({ quoteId: "q", promoCode: "SAVE" });
+      expect(req.postDataJSON()).toEqual({
+        quoteId: "q",
+        expectedTotal: 19000,
+        promoCode: "SAVE",
+      });
       return route.fulfill({ json: { id: 1 } });
     }
     if (path === "/orders/1")

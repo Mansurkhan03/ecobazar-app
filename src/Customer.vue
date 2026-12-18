@@ -116,7 +116,9 @@ async function saveAddress() {
   editing.value = null;
   await loadAccount();
 }
+const previousTotal = ref("");
 function invalidate() {
+  previousTotal.value = "";
   quote.value = null;
   message.value = "";
   sessionStorage.removeItem("checkoutAttempt");
@@ -147,7 +149,7 @@ async function price() {
   }
 }
 async function requestQuote() {
-  quote.value = await api("/checkout/quote", "POST", {
+  const next = await api("/checkout/quote", "POST", {
     address: [
       billing.value.first,
       billing.value.last,
@@ -163,6 +165,11 @@ async function requestQuote() {
     payment: payment.value || undefined,
     promoCode: appliedCode.value || undefined,
   });
+  previousTotal.value = "";
+  displayQuote(next);
+}
+function displayQuote(next) {
+  quote.value = next;
   delivery.value = quote.value.delivery || "";
   payment.value = quote.value.payment || "";
 }
@@ -201,6 +208,8 @@ async function submit() {
     attempt = JSON.stringify({
       key: crypto.randomUUID(),
       quoteId: quote.value.id,
+      expectedTotal: quote.value.total,
+      currency: quote.value.currency,
       promoCode: quote.value.promoCode || undefined,
     });
     sessionStorage.setItem("checkoutAttempt", attempt);
@@ -210,7 +219,11 @@ async function submit() {
     const order = await api(
       "/orders",
       "POST",
-      { quoteId: pending.quoteId, promoCode: pending.promoCode },
+      {
+        quoteId: pending.quoteId,
+        expectedTotal: pending.expectedTotal,
+        promoCode: pending.promoCode,
+      },
       { "Idempotency-Key": pending.key },
     );
     sessionStorage.removeItem("checkoutAttempt");
@@ -226,6 +239,16 @@ async function submit() {
     }
     if (e.status !== 409) throw e;
     invalidate();
+    if (e.data?.code === "PRICE_CHANGED" && e.data.quote) {
+      const revised = e.data.quote;
+      displayQuote(revised);
+      appliedCode.value = promoInput.value = revised.promoCode || "";
+      previousTotal.value = Number.isSafeInteger(pending.expectedTotal)
+        ? money(pending.expectedTotal, pending.currency || revised.currency)
+        : "";
+      if (!previousTotal.value) message.value = e.data.message;
+      return;
+    }
     appliedCode.value = pending.promoCode || "";
     promoInput.value = appliedCode.value;
     await price();
@@ -272,6 +295,8 @@ const ready = computed(
     !promoError.value &&
     !(!quote.value?.promoCode && promoInput.value.trim()) &&
     quote.value?.id &&
+    quote.value.items?.length &&
+    Number.isSafeInteger(quote.value.total) &&
     delivery.value &&
     payment.value,
 );
@@ -359,17 +384,28 @@ const ready = computed(
         </form>
         <aside class="summary-box">
           <h2>Order Summary</h2>
+          <div v-if="previousTotal && quote" class="price-change" role="alert">
+            Ba’zi mahsulotlar narxi o‘zgardi. Iltimos, yangilangan summani
+            tekshirib, buyurtmani qayta tasdiqlang.
+            <strong
+              >{{ previousTotal }} →
+              {{ money(quote.total, quote.currency) }}</strong
+            >
+          </div>
           <div
             class="receipt-item"
-            v-for="x in state.cart"
-            :key="x.product.variantId ?? x.product.id"
+            v-for="item in quote?.items"
+            :key="item.variantId"
           >
-            <img :src="x.product.images[0]" alt="" /><span
-              >{{ x.product.name }} {{ x.product.variantLabel }} ×
-              {{ x.quantity }}</span
-            ><b>{{
-              money(x.product.price * x.quantity, x.product.currency)
-            }}</b>
+            <img v-if="item.imageUrl" :src="item.imageUrl" alt="" />
+            <span
+              >{{ item.title }} {{ item.variantLabel }}
+              <small
+                >{{ money(item.unitPrice, quote.currency) }} ×
+                {{ item.quantity }}</small
+              ></span
+            >
+            <b>{{ money(item.lineTotal, quote.currency) }}</b>
           </div>
           <div class="coupon" v-if="quote || promoError">
             <label
@@ -439,24 +475,16 @@ const ready = computed(
                 />{{ paymentLabel(p) }}</label
               >
             </fieldset>
-            <template v-if="quote.subtotalBeforeDiscount != null">
-              <p>
-                Subtotal
-                <b>{{ money(quote.subtotalBeforeDiscount, quote.currency) }}</b>
-              </p>
-              <p v-if="quote.promoCode" class="saving">
-                Discount ({{ quote.promoCode }})
-                <b>{{ money(-quote.discountAmount, quote.currency) }}</b>
-              </p>
-              <p v-if="quote.delivery">
-                Shipping <b>{{ money(quote.deliveryFee, quote.currency) }}</b>
-              </p>
-            </template>
-            <template v-else
-              ><p v-for="line in quote.lines">
-                {{ line.label }} · {{ money(line.amount, quote.currency) }}
-              </p></template
-            >
+            <p>
+              Subtotal <b>{{ money(quote.subtotal, quote.currency) }}</b>
+            </p>
+            <p v-if="quote.promoCode || quote.discountAmount" class="saving">
+              Discount ({{ quote.promoCode }})
+              <b>{{ money(-quote.discountAmount, quote.currency) }}</b>
+            </p>
+            <p v-if="quote.delivery">
+              Shipping <b>{{ money(quote.shippingFee, quote.currency) }}</b>
+            </p>
             <h2>Total {{ money(quote.total, quote.currency) }}</h2>
             <button :disabled="busy || !ready" @click="run(submit)">
               Confirm order
@@ -750,6 +778,32 @@ const ready = computed(
 </style>
 
 <style scoped>
+.price-change {
+  padding: 12px 14px;
+  margin: 12px 0;
+  color: #74420c;
+  background: #fff6e4;
+  border-left: 4px solid #c37614;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.price-change strong,
+.receipt-item small {
+  display: block;
+  margin-top: 4px;
+}
+.receipt-item {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.receipt-item span {
+  flex: 1 1 120px;
+  overflow-wrap: anywhere;
+}
+.receipt-item small {
+  font-size: 13px;
+  color: #595959;
+}
 .summary-box .saving,
 .panel .saving {
   color: #137434;

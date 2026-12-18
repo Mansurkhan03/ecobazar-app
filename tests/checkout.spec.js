@@ -6,11 +6,11 @@ test('reconfirms changed delivery and recovers the same pending order',async({pa
   const req=route.request(),path=new URL(req.url()).pathname.slice(4)
   if(path==='/cart')return route.fulfill({json:{items:[]}})
   if(path==='/wishlist')return route.fulfill({json:[]})
-  if(path==='/checkout/quote')return route.fulfill({json:{id:submits?'revised':'initial',deliveries:[{id:'local',name:'Local delivery'}],payments:[{id:'card',name:'Card'}],delivery:'local',payment:'card',total:submits?550:500,currency:'USD',lines:[{label:'Delivery',amount:submits?150:100}]}})
+  if(path==='/checkout/quote')return route.fulfill({json:{id:submits?'revised':'initial',deliveries:[{id:'local',name:'Local delivery'}],payments:[{id:'card',name:'Card'}],delivery:'local',payment:'card',items:[{productId:1,variantId:1,title:'Apples',unitPrice:400,quantity:1,lineTotal:400}],subtotal:400,shippingFee:submits?150:100,total:submits?550:500,currency:'USD',lines:[{label:'Delivery',amount:submits?150:100}]}})
   if(path==='/orders'){
    submits++
    if(submits===1)return route.fulfill({status:409,json:{detail:'Delivery fee changed'}})
-   expect(req.postDataJSON().quoteId).toBe('revised')
+   expect(req.postDataJSON()).toEqual({quoteId:'revised',expectedTotal:550})
    if(submits===2){firstKey=req.headers()['idempotency-key'];return route.abort()}
    expect(req.headers()['idempotency-key']).toBe(firstKey)
    return route.fulfill({json:{id:'one'}})
@@ -42,7 +42,7 @@ test('locks billing inputs while a delivery quote is being calculated', async ({
   await page.route('**/api/checkout/quote', async route => {
     await pendingQuote
     await route.fulfill({
-      json: { id: 'quote', deliveries: [], payments: [], total: 0, currency: 'USD', lines: [] },
+      json: { id: 'quote', deliveries: [], payments: [], items: [], subtotal: 0, total: 0, currency: 'USD', lines: [] },
     })
   })
   await page.goto('http://127.0.0.1:5185/checkout')
@@ -71,9 +71,9 @@ for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verifi
   if(path==='/wishlist')return route.fulfill({json:[]})
   if(path==='/checkout/quote'){
    const payment=req.postDataJSON().payment
-   return route.fulfill({json:{id:payment?3:null,deliveries:[{id:1,name:'Courier'}],payments:[{id:'cash'},{id:'payme'}],delivery:1,payment,total:26000,currency:'UZS',lines:[]}})
+   return route.fulfill({json:{id:payment?3:null,deliveries:[{id:1,name:'Courier'}],payments:[{id:'cash'},{id:'payme'}],delivery:1,payment,items:[{variantId:2,title:'Apples',unitPrice:21500,quantity:1,lineTotal:21500}],subtotal:21500,shippingFee:4500,total:26000,currency:'UZS',lines:[]}})
   }
-  if(path==='/orders'){expect(req.postDataJSON()).toEqual({quoteId:3});return route.fulfill({json:order})}
+  if(path==='/orders'){expect(req.postDataJSON()).toEqual({quoteId:3,expectedTotal:26000});return route.fulfill({json:order})}
   if(path==='/orders/7')return route.fulfill({json:paid?{...order,paymentStatus:'paid'}:order})
   return route.abort()
  })
