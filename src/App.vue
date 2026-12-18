@@ -1,9 +1,12 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { state, sync, money } from "./api";
+import { state, sync, money, loadCart } from "./api";
 const search = ref(""),
   router = useRouter();
+const cartCount = computed(() =>
+  state.cart.reduce((n, x) => n + x.quantity, 0),
+);
 onMounted(() => sync().catch((e) => (state.notice = e.message)));
 </script>
 <template>
@@ -44,12 +47,13 @@ onMounted(() => sync().catch((e) => (state.notice = e.message)));
         ><img src="/shopery/f025d.svg" alt="" /></RouterLink
       ><RouterLink
         class="cart-link"
-        :aria-label="
-          'Cart (' + state.cart.reduce((n, x) => n + x.quantity, 0) + ')'
-        "
+        :aria-busy="state.cartPending > 0"
+        :aria-label="'Cart (' + cartCount + ')'"
         to="/cart"
-        ><img src="/shopery/528ca.svg" alt="" /><span
-          >Shopping cart<b v-if="$route.path !== '/checkout'">{{
+        ><img src="/shopery/528ca.svg" alt="" /><span aria-live="polite"
+          >Shopping cart ({{ cartCount }})<b v-if="state.cartPending"
+            >Updating…</b
+          ><b v-else-if="$route.path !== '/checkout'">{{
             money(
               state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
               state.cart[0]?.product.currency || "USD",
@@ -85,6 +89,17 @@ onMounted(() => sync().catch((e) => (state.notice = e.message)));
     }}</span>
   </nav>
   <main id="main" ref="main" tabindex="-1">
+    <p v-if="state.cartError" role="alert" class="notice">
+      {{ state.cartError }}
+      <button
+        v-if="!state.cartReady"
+        :disabled="!!state.cartPending"
+        @click="loadCart"
+      >
+        Retry sync
+      </button>
+      <button v-else @click="state.cartError = ''">Dismiss</button>
+    </p>
     <p v-if="state.notice" role="status" class="notice">
       {{ state.notice }} <button @click="state.notice = ''">Dismiss</button>
     </p>

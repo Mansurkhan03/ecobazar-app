@@ -2,7 +2,15 @@
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import OrderService from "./OrderService.vue";
 import { useRoute, useRouter } from "vue-router";
-import { api, state, sync, money, clearSession } from "./api";
+import {
+  api,
+  state,
+  sync,
+  money,
+  clearSession,
+  clearCart,
+  withCart,
+} from "./api";
 const route = useRoute(),
   router = useRouter(),
   path = route.path,
@@ -88,10 +96,13 @@ async function authenticate() {
     router.push("/login");
     return;
   }
-  const { token } = await api("/auth/login", "POST", {
-    email: email.value,
-    password: password.value,
-  });
+  const { token } = await withCart(() =>
+    api("/auth/login", "POST", {
+      email: email.value,
+      password: password.value,
+    }),
+  );
+  clearCart(false);
   state.token = token;
   sessionStorage.setItem("access", token);
   await sync();
@@ -149,22 +160,24 @@ async function price() {
   }
 }
 async function requestQuote() {
-  const next = await api("/checkout/quote", "POST", {
-    address: [
-      billing.value.first,
-      billing.value.last,
-      billing.value.company,
-      address.value,
-      billing.value.region,
-      billing.value.country,
-      billing.value.zip,
-    ]
-      .filter(Boolean)
-      .join(", "),
-    delivery: delivery.value || undefined,
-    payment: payment.value || undefined,
-    promoCode: appliedCode.value || undefined,
-  });
+  const next = await withCart(() =>
+    api("/checkout/quote", "POST", {
+      address: [
+        billing.value.first,
+        billing.value.last,
+        billing.value.company,
+        address.value,
+        billing.value.region,
+        billing.value.country,
+        billing.value.zip,
+      ]
+        .filter(Boolean)
+        .join(", "),
+      delivery: delivery.value || undefined,
+      payment: payment.value || undefined,
+      promoCode: appliedCode.value || undefined,
+    }),
+  );
   previousTotal.value = "";
   displayQuote(next);
 }
@@ -216,18 +229,20 @@ async function submit() {
   }
   const pending = JSON.parse(attempt);
   try {
-    const order = await api(
-      "/orders",
-      "POST",
-      {
-        quoteId: pending.quoteId,
-        expectedTotal: pending.expectedTotal,
-        promoCode: pending.promoCode,
-      },
-      { "Idempotency-Key": pending.key },
+    const order = await withCart(() =>
+      api(
+        "/orders",
+        "POST",
+        {
+          quoteId: pending.quoteId,
+          expectedTotal: pending.expectedTotal,
+          promoCode: pending.promoCode,
+        },
+        { "Idempotency-Key": pending.key },
+      ),
     );
     sessionStorage.removeItem("checkoutAttempt");
-    state.cart = [];
+    clearCart();
     if (paymeUrl(order) && !order.paymentTestMode)
       location.assign(paymeUrl(order));
     else router.push("/orders/" + encodeURIComponent(order.id));
@@ -602,7 +617,7 @@ const ready = computed(
       ><button
         @click="
           run(async () => {
-            await api('/auth/logout', 'POST');
+            await withCart(() => api('/auth/logout', 'POST'));
             clearSession();
             router.replace('/');
           })

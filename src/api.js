@@ -34,13 +34,16 @@ export const state = reactive({
   cart: demo ? saved("demo-cart") : [],
   wishlist: demo ? saved("demo-wishlist") : [],
   notice: "",
-  busy: false,
+  wishlistBusy: false,
+  cartPending: 0,
+  cartReady: demo,
+  cartError: "",
 });
 export function clearSession() {
   state.token = "";
   sessionStorage.removeItem("access");
   sessionStorage.removeItem("checkoutAttempt");
-  state.cart = [];
+  clearCart();
   state.wishlist = [];
 }
 export async function api(path, method = "GET", body, headers = {}) {
@@ -49,6 +52,7 @@ export async function api(path, method = "GET", body, headers = {}) {
   const response = await fetch(base + path, {
     method,
     credentials: "include",
+    cache: path === "/cart" ? "no-store" : "default",
     headers: {
       Accept: "application/json",
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -99,55 +103,209 @@ export async function product(id) {
   if (!p) throw Error("Product unavailable.");
   return p;
 }
-export async function sync() {
-  if (base) {
-    const token = state.token;
-    const [cart, wishlist] = await Promise.all([
-      api("/cart"),
-      token ? api("/wishlist") : [],
-    ]);
-    if (token === state.token)
-      Object.assign(state, { cart: cart.items, wishlist });
+const queuedReplacements = new Set();
+const staleCart =
+  "Your cart changed elsewhere. Review the updated quantities before trying again.";
+let cartQueue = Promise.resolve();
+let cartLoadPromise;
+let cartVersion = 0;
+
+export function clearCart(ready = true) {
+  cartVersion++;
+  cartLoadPromise = undefined;
+  state.cart = [];
+  state.cartReady = ready;
+  state.cartError = "";
+}
+
+export function withCart(action) {
+  const token = state.token;
+  const next = cartQueue.then(() => {
+    if (token !== state.token)
+      throw Error("Your session changed. Check your cart.");
+    return action();
+  });
+  cartQueue = next.catch(() => {});
+  return next;
+}
+
+function acceptCart(cart, version) {
+  if (version !== cartVersion) return false;
+  if (!Array.isArray(cart?.items)) throw Error("Missing cart confirmation.");
+  for (const line of cart.items) {
+    if (line.variantId != null) line.product.variantId = line.variantId;
+  }
+  state.cart = cart.items;
+  state.cartReady = true;
+  return true;
+}
+
+async function readCart() {
+  const version = cartVersion;
+  try {
+    return acceptCart(await api("/cart"), version);
+  } catch {
+    if (version === cartVersion) {
+      state.cartReady = false;
+      state.cartError =
+        "Could not refresh the cart. Check your connection and retry.";
+    }
+    return false;
   }
 }
-export async function change(kind, p, quantity = 1) {
-  if (state.busy) return;
-  state.busy = true;
-  try {
-    if (kind === "wishlist") {
-      const included = state.wishlist.some((x) => x.id === p.id);
-      if (!demo) {
-        await api(
-          "/wishlist/" + encodeURIComponent(p.id),
-          included ? "DELETE" : "PUT",
-        );
-        await sync();
-      } else {
-        state.wishlist = included
-          ? state.wishlist.filter((x) => x.id !== p.id)
-          : [...state.wishlist, p];
-        localStorage.setItem("demo-wishlist", JSON.stringify(state.wishlist));
-      }
-      state.notice = included ? "Removed from wishlist." : "Saved to wishlist.";
-    } else {
-      if (quantity > p.stock || quantity < 0 || !Number.isInteger(quantity))
-        throw Error("Choose an available quantity.");
-      if (!demo) {
-        await api("/cart/items/" + encodeURIComponent(p.id), "PUT", {
-          quantity,
-          variantId: p.variantId,
-        });
-        await sync();
-      } else {
-        state.cart = state.cart.filter((x) => x.product.id !== p.id);
-        if (quantity) state.cart.push({ product: p, quantity });
-        localStorage.setItem("demo-cart", JSON.stringify(state.cart));
-      }
-      state.notice = "Cart updated.";
+
+export function loadCart() {
+  if (!base) return;
+  if (cartLoadPromise) return cartLoadPromise;
+  state.cartPending++;
+  const load = withCart(async () => {
+    if (await readCart()) state.cartError = "";
+  }).finally(() => {
+    if (cartLoadPromise === load) cartLoadPromise = undefined;
+    state.cartPending--;
+  });
+  cartLoadPromise = load;
+  return load;
+}
+
+function sameVariant(a, b) {
+  return a.id === b.id && a.variantId === b.variantId;
+}
+
+function findLine(product) {
+  return state.cart.find((line) => sameVariant(line.product, product));
+}
+
+function advanceReplacements(product, before, after) {
+  for (const edit of queuedReplacements) {
+    if (sameVariant(edit.product, product) && edit.expectedQuantity === before)
+      edit.expectedQuantity = after;
+  }
+}
+
+function saveDemoCart(product, line, quantity) {
+  const items = state.cart.filter((item) => item !== line);
+  if (quantity) items.push({ product, quantity });
+  localStorage.setItem("demo-cart", JSON.stringify(items));
+  state.cart = items;
+}
+
+function cartFailure(error) {
+  if (error.status === 409) return staleCart;
+  if (error.status === 422 || error instanceof RangeError)
+    return "That quantity is unavailable. Check the current stock.";
+  if (error.status || demo) return error.message;
+  return "Cart update unconfirmed. We refreshed the cart. Check the quantity before trying again.";
+}
+
+async function writeCart(edit) {
+  const { product, change, relative } = edit;
+  if (!state.cartReady) {
+    if (!(await readCart())) return;
+    state.cartError = "";
+  }
+  const version = ++cartVersion;
+  for (let attempt = 0; ; attempt++) {
+    const line = findLine(product);
+    const expectedQuantity = line?.quantity ?? 0;
+    if (!relative && edit.expectedQuantity !== expectedQuantity) {
+      state.cartError = staleCart;
+      return;
     }
+    const quantity = relative ? expectedQuantity + change : change;
+    try {
+      if (
+        !Number.isSafeInteger(quantity) ||
+        quantity < (relative ? 1 : 0) ||
+        (quantity > 0 && quantity > (line?.product.stock ?? product.stock))
+      )
+        throw new RangeError();
+      if (demo) {
+        saveDemoCart(product, line, quantity);
+      } else {
+        const cart = await api(
+          "/cart/items/" + encodeURIComponent(product.id),
+          "PUT",
+          {
+            quantity,
+            variantId: product.variantId,
+            expectedQuantity,
+          },
+        );
+        if (!acceptCart(cart, version)) return;
+      }
+      advanceReplacements(product, expectedQuantity, quantity);
+      return true;
+    } catch (error) {
+      if (version !== cartVersion) {
+        if (error.status === 401)
+          state.cartError =
+            "Your session expired. Sign in again to check your cart.";
+        return;
+      }
+      if (!demo && !(await readCart())) return;
+      if (relative && error.status === 409 && attempt < 2) continue;
+      state.cartError = cartFailure(error);
+      return;
+    }
+  }
+}
+
+function queueChange(product, change, relative) {
+  const edit = { product, change, relative };
+  if (!relative) {
+    edit.expectedQuantity = findLine(product)?.quantity ?? 0;
+    queuedReplacements.add(edit);
+  }
+  const first = state.cartPending === 0;
+  state.cartPending++;
+  return withCart(async () => {
+    const saved = await writeCart(edit);
+    if (saved && first) state.cartError = "";
+  })
+    .catch((error) => {
+      state.cartError = error.message;
+    })
+    .finally(() => {
+      queuedReplacements.delete(edit);
+      state.cartPending--;
+    });
+}
+
+export const adjustCart = (product, delta) => queueChange(product, delta, true);
+export const setQuantity = (product, quantity) =>
+  queueChange(product, quantity, false);
+
+async function loadWishlist() {
+  const token = state.token;
+  const wishlist = token ? await api("/wishlist") : [];
+  if (token === state.token) state.wishlist = wishlist;
+}
+export async function sync() {
+  if (base) await Promise.all([loadCart(), loadWishlist()]);
+}
+
+export async function toggleWishlist(p) {
+  if (state.wishlistBusy) return;
+  state.wishlistBusy = true;
+  try {
+    const included = state.wishlist.some((x) => x.id === p.id);
+    if (!demo) {
+      await api(
+        "/wishlist/" + encodeURIComponent(p.id),
+        included ? "DELETE" : "PUT",
+      );
+      await loadWishlist();
+    } else {
+      state.wishlist = included
+        ? state.wishlist.filter((x) => x.id !== p.id)
+        : [...state.wishlist, p];
+      localStorage.setItem("demo-wishlist", JSON.stringify(state.wishlist));
+    }
+    state.notice = included ? "Removed from wishlist." : "Saved to wishlist.";
   } catch (e) {
     state.notice = e.message;
   } finally {
-    state.busy = false;
+    state.wishlistBusy = false;
   }
 }

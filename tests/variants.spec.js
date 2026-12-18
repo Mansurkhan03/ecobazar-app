@@ -5,8 +5,9 @@ test('choose available pack on card and detail',async({page})=>{
  await page.route('**/api/**',async r=>{
  const req=r.request(), path=new URL(req.url()).pathname
  if(req.method()==='PUT'){
- expect(req.postDataJSON()).toEqual({quantity:1,variantId:3})
+ expect(req.postDataJSON()).toEqual({quantity:1,variantId:3,expectedQuantity:0})
  cart=[{product:{...product,variantLabel:'1 kg',variantId:3,price:30000,stock:3},quantity:1}]
+ return r.fulfill({json:{items:cart}})
  }
  await r.fulfill({json:path==='/api/products'?{items:[product],total:1}:path==='/api/products/1'?product:path==='/api/cart'?{items:cart}:[]})
  })

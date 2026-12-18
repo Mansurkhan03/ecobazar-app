@@ -12,7 +12,9 @@ import {
   product,
   catalog,
   categories,
-  change,
+  adjustCart,
+  setQuantity,
+  toggleWishlist,
   money,
   api,
 } from "./api";
@@ -61,19 +63,15 @@ function filter(key, value) {
     query: { ...route.query, page: 1, [key]: value || undefined },
   });
 }
-function add(p, n) {
-  change(
-    "cart",
-    p,
-    (state.cart.find(
-      (x) => x.product.id === p.id && x.product.variantId === p.variantId,
-    )?.quantity || 0) + n,
-  );
+function editQuantity(line, input) {
+  const value = input.valueAsNumber;
+  input.value = line.quantity;
+  setQuantity(line.product, value > 0 ? value : NaN);
 }
 function wish(p) {
   if (base && !state.token)
     return router.push({ path: "/login", query: { next: route.fullPath } });
-  change("wishlist", p);
+  toggleWishlist(p);
 }
 async function review() {
   try {
@@ -147,9 +145,12 @@ onMounted(async () => {
           :max="detail.stock" /></label
       ><button
         :disabled="
-          !detail.stock || state.busy || quantity < 1 || quantity > detail.stock
+          !detail.stock ||
+          !Number.isInteger(quantity) ||
+          quantity < 1 ||
+          quantity > detail.stock
         "
-        @click="add(detail, quantity)"
+        @click="adjustCart(detail, quantity)"
       >
         Add to cart
       </button>
@@ -191,7 +192,7 @@ onMounted(async () => {
           }}</em></span
         >
         <div class="actions">
-          <button :disabled="!p.stock || state.busy" @click="add(p, 1)">
+          <button :disabled="!p.stock" @click="adjustCart(p, 1)">
             Add to Cart</button
           ><button
             class="cross"
@@ -227,8 +228,8 @@ onMounted(async () => {
           <div class="stepper">
             <button
               aria-label="Decrease quantity"
-              :disabled="state.busy || x.quantity <= 1"
-              @click="change('cart', x.product, x.quantity - 1)"
+              :disabled="x.quantity <= 1"
+              @click="adjustCart(x.product, -1)"
             >
               −</button
             ><input
@@ -237,11 +238,11 @@ onMounted(async () => {
               min="1"
               :max="x.product.stock"
               :value="x.quantity"
-              @change="change('cart', x.product, Number($event.target.value))"
+              @change="editQuantity(x, $event.target)"
             /><button
               aria-label="Increase quantity"
-              :disabled="state.busy || x.quantity >= x.product.stock"
-              @click="change('cart', x.product, x.quantity + 1)"
+              :disabled="x.quantity >= x.product.stock"
+              @click="adjustCart(x.product, 1)"
             >
               +
             </button>
@@ -251,7 +252,7 @@ onMounted(async () => {
           }}</b><button
             class="cross"
             aria-label="Remove"
-            @click="change('cart', x.product, 0)"
+            @click="setQuantity(x.product, 0)"
           >
             ×
           </button>
@@ -273,7 +274,8 @@ onMounted(async () => {
         <RouterLink class="cta" to="/checkout">Proceed to Checkout</RouterLink>
       </aside>
     </div>
-    <p v-else>
+    <p v-else-if="state.cartPending" role="status">Loading cart…</p>
+    <p v-else-if="state.cartReady">
       Your cart is empty. <RouterLink to="/shop">Browse produce</RouterLink>
     </p>
   </section>
@@ -360,8 +362,8 @@ onMounted(async () => {
         <VariantPicker :product="p" @select="choices[p.id] = $event" />
         <div class="row">
           <b>{{ money(p.price, p.currency) }}</b><button
-            :disabled="state.busy || !p.stock"
-            @click="add(p, 1)"
+            :disabled="!p.stock"
+            @click="adjustCart(p, 1)"
           >
             + Add
           </button>
