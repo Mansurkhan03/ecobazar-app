@@ -7,7 +7,11 @@ const search = ref(""),
 const cartCount = computed(() =>
   state.cart.reduce((n, x) => n + x.quantity, 0),
 );
-onMounted(() => sync().catch((e) => (state.notice = e.message)));
+onMounted(() =>
+  sync().catch((error) => {
+    if (error.name !== "AbortError") state.notice = error.message;
+  }),
+);
 </script>
 <template>
   <a class="skip" href="#main" @click.prevent="$refs.main.focus()"

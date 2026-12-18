@@ -39,20 +39,59 @@ export const state = reactive({
   cartReady: demo,
   cartError: "",
 });
-export function clearSession() {
+let sessionRequests = new AbortController();
+
+function clearSession() {
+  sessionRequests.abort();
+  sessionRequests = new AbortController();
   state.token = "";
-  sessionStorage.removeItem("access");
-  sessionStorage.removeItem("checkoutAttempt");
-  clearCart();
+  state.notice = "";
+  state.wishlistBusy = false;
   state.wishlist = [];
+  queuedReplacements.clear();
+  clearCart();
+  for (const storage of [sessionStorage, localStorage]) {
+    storage.removeItem("access");
+    storage.removeItem("checkoutAttempt");
+  }
 }
+
+async function revoke(token) {
+  try {
+    const response = await fetch(base + "/auth/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+      keepalive: true,
+      signal: AbortSignal.timeout(4000),
+    });
+    return response.ok || response.status === 401;
+  } catch {
+    return false;
+  }
+}
+
+export async function logout() {
+  let confirmation;
+  try {
+    confirmation = revoke(state.token);
+  } finally {
+    clearSession();
+  }
+  const { signal } = sessionRequests;
+  if (!(await confirmation) && !signal.aborted && !state.token)
+    state.notice =
+      "Signed out on this device. Server sign-out could not be confirmed.";
+}
+
 export async function api(path, method = "GET", body, headers = {}) {
   if (!base) throw Error("This action requires a connected store API.");
   const token = state.token;
+  const { signal } = sessionRequests;
   const response = await fetch(base + path, {
     method,
+    signal,
     credentials: "include",
-    cache: path === "/cart" ? "no-store" : "default",
+    cache: token || path === "/cart" ? "no-store" : "default",
     headers: {
       Accept: "application/json",
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -62,6 +101,7 @@ export async function api(path, method = "GET", body, headers = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await response.json().catch(() => null);
+  signal.throwIfAborted();
   if (response.status === 401 && token === state.token && token) clearSession();
   if (!response.ok)
     throw Object.assign(
@@ -120,7 +160,9 @@ export function clearCart(ready = true) {
 
 export function withCart(action) {
   const token = state.token;
+  const { signal } = sessionRequests;
   const next = cartQueue.then(() => {
+    signal.throwIfAborted();
     if (token !== state.token)
       throw Error("Your session changed. Check your cart.");
     return action();
@@ -264,7 +306,7 @@ function queueChange(product, change, relative) {
     if (saved && first) state.cartError = "";
   })
     .catch((error) => {
-      state.cartError = error.message;
+      if (error.name !== "AbortError") state.cartError = error.message;
     })
     .finally(() => {
       queuedReplacements.delete(edit);
@@ -287,6 +329,7 @@ export async function sync() {
 
 export async function toggleWishlist(p) {
   if (state.wishlistBusy) return;
+  const { signal } = sessionRequests;
   state.wishlistBusy = true;
   try {
     const included = state.wishlist.some((x) => x.id === p.id);
@@ -302,10 +345,11 @@ export async function toggleWishlist(p) {
         : [...state.wishlist, p];
       localStorage.setItem("demo-wishlist", JSON.stringify(state.wishlist));
     }
-    state.notice = included ? "Removed from wishlist." : "Saved to wishlist.";
+    if (!signal.aborted)
+      state.notice = included ? "Removed from wishlist." : "Saved to wishlist.";
   } catch (e) {
-    state.notice = e.message;
+    if (!signal.aborted) state.notice = e.message;
   } finally {
-    state.wishlistBusy = false;
+    if (!signal.aborted) state.wishlistBusy = false;
   }
 }

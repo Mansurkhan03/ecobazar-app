@@ -2,15 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import OrderService from "./OrderService.vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  api,
-  state,
-  sync,
-  money,
-  clearSession,
-  clearCart,
-  withCart,
-} from "./api";
+import { api, state, sync, money, logout, clearCart, withCart } from "./api";
 const route = useRoute(),
   router = useRouter(),
   path = route.path,
@@ -103,9 +95,11 @@ async function authenticate() {
     }),
   );
   clearCart(false);
+  state.notice = "";
   state.token = token;
   sessionStorage.setItem("access", token);
   await sync();
+  if (state.token !== token) return;
   const next = String(route.query.next || "/account");
   router.replace(
     next.startsWith("/") && !next.startsWith("//") ? next : "/account",
@@ -317,7 +311,11 @@ const ready = computed(
 );
 </script>
 <template>
-  <section class="panel" :class="{ 'checkout-page': path === '/checkout' }">
+  <section
+    v-if="!privatePage || state.token"
+    class="panel"
+    :class="{ 'checkout-page': path === '/checkout' }"
+  >
     <p role="alert" v-if="error">{{ error }}</p>
     <p v-for="(msg, key) in fields" role="alert">{{ key }} · {{ msg }}</p>
     <p role="status" v-if="message">{{ message }}</p>
@@ -614,17 +612,7 @@ const ready = computed(
           <label>Address<textarea required v-model="address" /></label
           ><button :disabled="busy">Save address</button>
         </form> </template
-      ><button
-        @click="
-          run(async () => {
-            await withCart(() => api('/auth/logout', 'POST'));
-            clearSession();
-            router.replace('/');
-          })
-        "
-      >
-        Sign out
-      </button></template
+      ><button @click="logout">Sign out</button></template
     >
     <template v-else-if="route.params.id"
       ><h1>Order details</h1>
