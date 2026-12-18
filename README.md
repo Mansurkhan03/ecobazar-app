@@ -28,7 +28,7 @@ Shared project requirements and implementation plans are preserved in the ecobaz
 
 Payme appears for eligible UZS quotes. The API supplies the redirect, and test mode offers an explicit Pay now link. Tracking always reloads the server order, including on return from Payme. Keep merchant keys on the server.
 
-Open an order to track the parcel and request a return after delivery. Select items, quantities and reasons. Return and refund statuses refresh automatically on delivered orders or via Refresh status.
+Open an order to track the parcel and request a return after delivery. Select items, quantities and reasons. The storefront sends a unique Idempotency-Key with POST /orders/{id}/returns. If confirmation is interrupted, use Retry return in the same form to check the original result safely. Changing the selection, quantity or reason, or cancelling and starting again, starts a new request. Items with an open request stay unavailable until the request is rejected or processed. Return and refund statuses refresh automatically on delivered orders or via Refresh status.
 
 ## Clean links and discovery
 

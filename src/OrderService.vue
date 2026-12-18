@@ -1,18 +1,39 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { api, money } from "./api";
 const props = defineProps({ order: { type: Object, required: true } });
 const emit = defineEmits(["refresh"]);
 const notes = ref(""),
   lines = ref([]),
   open = ref(false),
-  saving = ref(false),
+  isSubmitting = ref(false),
+  retry = ref(false),
+  conflict = ref(""),
   error = ref(""),
   sent = ref(false);
 const available = computed(() =>
   props.order.items.filter((i) => i.returnableQuantity > 0),
 );
 const selected = computed(() => lines.value.filter((i) => i.selected));
+const items = computed(() =>
+  selected.value.map((i) => ({
+    orderItem: i.orderItem ?? i.id,
+    quantity: i.requested,
+    reason: i.reason.trim(),
+  })),
+);
+let requestKey;
+function prepareAttempt() {
+  requestKey = crypto.randomUUID();
+  retry.value = false;
+  error.value = "";
+}
+watch(
+  () => JSON.stringify(items.value),
+  () => {
+    if (error.value) prepareAttempt();
+  },
+);
 const tracking = computed(() => {
   const url = props.order.trackingUrl;
   if (!url || url === props.order.orderUrl || !/^https?:\/\//i.test(url))
@@ -27,30 +48,48 @@ function start() {
     reason: "",
   }));
   notes.value = "";
-  error.value = "";
+  prepareAttempt();
   sent.value = false;
   open.value = true;
 }
+function close() {
+  open.value = false;
+  conflict.value = "";
+  requestKey = undefined;
+}
 async function submit() {
-  if (saving.value || !selected.value.length) return;
-  saving.value = true;
+  if (
+    !open.value ||
+    conflict.value ||
+    isSubmitting.value ||
+    !selected.value.length
+  )
+    return;
+  isSubmitting.value = true;
   error.value = "";
   try {
-    await api("/orders/" + props.order.id + "/returns", "POST", {
-      items: selected.value.map((i) => ({
-        orderItem: i.orderItem ?? i.id,
-        quantity: i.requested,
-        reason: i.reason.trim(),
-      })),
-      customerNotes: notes.value.trim() || undefined,
-    });
+    const result = await api(
+      "/orders/" + props.order.id + "/returns",
+      "POST",
+      { items: items.value, customerNotes: notes.value.trim() || undefined },
+      { "Idempotency-Key": requestKey },
+    );
+    if (!result?.id) throw Error("Missing return confirmation.");
     sent.value = true;
-    open.value = false;
+    close();
     emit("refresh");
   } catch (e) {
-    error.value = e.message;
+    if (e.status === 409) {
+      conflict.value = e.message;
+      emit("refresh");
+      return;
+    }
+    retry.value = !e.status || e.status >= 500 || e.status === 408;
+    error.value = retry.value
+      ? "We couldn't confirm your return. Retry with the same details to check the result safely."
+      : e.message;
   } finally {
-    saving.value = false;
+    isSubmitting.value = false;
   }
 }
 </script>
@@ -81,12 +120,16 @@ async function submit() {
     <button v-if="available.length && !open" @click="start">
       Return request · Qaytarish so‘rovi
     </button>
-    <form v-if="open" @submit.prevent="submit">
+    <template v-if="conflict">
+      <p role="alert">{{ conflict }}</p>
+      <button type="button" @click="close">Dismiss</button>
+    </template>
+    <form v-else-if="open" @submit.prevent="submit">
       <p>Select items to return</p>
       <fieldset
         v-for="item in lines"
         :key="item.orderItem ?? item.id"
-        :disabled="saving"
+        :disabled="isSubmitting"
       >
         <label class="select-item"
           ><input type="checkbox" v-model="item.selected" />{{ item.name }}
@@ -110,11 +153,17 @@ async function submit() {
         </template>
       </fieldset>
       <label
-        >Additional notes<textarea v-model="notes" maxlength="2000" />
+        >Additional notes<textarea
+          :disabled="isSubmitting || retry"
+          v-model="notes"
+          maxlength="2000"
+        />
       </label>
       <p role="alert" v-if="error">{{ error }}</p>
-      <button :disabled="!selected.length || saving">Submit return</button>
-      <button type="button" :disabled="saving" @click="open = false">
+      <button :disabled="!selected.length || isSubmitting">
+        {{ retry ? "Retry return" : "Submit return" }}
+      </button>
+      <button type="button" :disabled="isSubmitting" @click="close">
         Cancel
       </button>
     </form>
@@ -135,7 +184,12 @@ async function submit() {
         <span v-if="refund.returnId"> · Return #{{ refund.returnId }}</span>
       </p>
     </article>
-    <button type="button" class="refresh" @click="emit('refresh')">
+    <button
+      type="button"
+      class="refresh"
+      :disabled="isSubmitting"
+      @click="emit('refresh')"
+    >
       Refresh status
     </button>
   </section>
