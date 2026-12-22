@@ -22,16 +22,7 @@ const {
   data: source,
   busy: loading,
   error: err,
-} = useResource(
-  () => route.params.id,
-  async (id) => {
-    const item = await product(id);
-    return {
-      ...item,
-      variants: item.variants?.filter((v) => v.isActive !== false),
-    };
-  },
-);
+} = useResource(() => route.params.id, product);
 watch(
   () => route.params.id,
   () => {
@@ -75,7 +66,9 @@ async function review() {
     <div>
       <small>{{ detail.category }}</small>
       <h1>{{ detail.name }}</h1>
-      <b>{{ money(detail.price, detail.currency) }} / {{ detail.unit }}</b>
+      <b v-if="detail.stock"
+        >{{ money(detail.price, detail.currency) }} / {{ detail.unit }}</b
+      ><b v-else>Out of stock</b>
       <p>{{ detail.description }}</p>
       <VariantPicker
         :product="detail"

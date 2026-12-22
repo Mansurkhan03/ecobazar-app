@@ -29,7 +29,7 @@ const p = computed(() => selected(props.product));
     >
     <VariantPicker :product="p" @select="choices[p.id] = $event" />
     <div class="row">
-      <b>{{ money(p.price, p.currency) }}</b><button
+      <b>{{ p.stock ? money(p.price, p.currency) : "Out of stock" }}</b><button
         :disabled="!p.stock"
         @click="adjustCart(p, 1)"
       >

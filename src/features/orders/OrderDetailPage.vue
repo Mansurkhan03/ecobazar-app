@@ -1,55 +1,25 @@
 <script setup>
-import { ref, watch } from "vue";
+import { useOrderTracking } from "./useOrderTracking";
 import { useRoute } from "vue-router";
-import { api } from "../../api";
+
 import { money } from "../../shared/format/money";
 import { paymentState, paymeUrl } from "./payment";
 import PagePanel from "../../shared/ui/PagePanel.vue";
 import OrderService from "./OrderService.vue";
 
 const route = useRoute();
-const data = ref(),
-  busy = ref(false),
-  error = ref("");
-const revision = ref(0);
-function refresh() {
-  revision.value++;
-}
-const stages = ["placed", "packing", "shipped", "delivered"];
-watch(
-  [() => route.params.id, revision],
-  ([id], [previous], onCleanup) => {
-    if (id !== previous) data.value = undefined;
-    let timer,
-      active = true;
-    onCleanup(() => {
-      active = false;
-      clearTimeout(timer);
-    });
-    async function load() {
-      busy.value = true;
-      error.value = "";
-      try {
-        const order = await api("/orders/" + encodeURIComponent(id));
-        if (!active) return;
-        data.value = order;
-        const pending = order.paymentStatus === "pending";
-        if (pending || ["shipped", "delivered"].includes(order.status))
-          timer = setTimeout(load, pending ? 5000 : 30000);
-      } catch (e) {
-        if (active) error.value = e.message;
-      } finally {
-        if (active) busy.value = false;
-      }
-    }
-    load();
-  },
-  { immediate: true },
+const { data, busy, error, retrying, refresh } = useOrderTracking(
+  () => route.params.id,
 );
+const stages = ["placed", "packing", "shipped", "delivered"];
 </script>
 <template>
   <PagePanel :busy="busy" :error="error"
     ><h1>Order details</h1>
+    <p v-if="retrying">Connection interrupted. Retrying automatically…</p>
+    <button v-if="error && data?.status !== 'delivered'" @click="refresh">
+      Refresh status
+    </button>
     <div v-if="data" role="status">
       <RouterLink class="account-link" to="/account/orders"
         >← Buyurtmalarim</RouterLink
@@ -81,7 +51,6 @@ watch(
             >Pay now · To‘lash</a
           >
           <p v-else>Payment unavailable. Please contact the store.</p>
-          <button v-if="error" @click="refresh">Refresh payment status</button>
         </template>
       </section>
       <p v-else>{{ data.status }} · Payment {{ data.paymentStatus }}</p>

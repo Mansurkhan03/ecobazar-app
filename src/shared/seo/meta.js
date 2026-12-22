@@ -49,6 +49,12 @@ function offers(product, url) {
   const variants = product.variants?.filter((v) => v.isActive !== false) ?? [
     { ...product, stockQuantity: product.stock },
   ];
+  // Keep all active offers, with the selected SKU first.
+  variants.sort(
+    (a, b) =>
+      Number(b.id === product.variantId) - Number(a.id === product.variantId) ||
+      Number(b.stockQuantity > 0) - Number(a.stockQuantity > 0),
+  );
   const list = variants.map((v) => {
     const digits = String(v.price).padStart(places + 1, "0");
     return {

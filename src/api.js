@@ -62,7 +62,7 @@ export async function logout() {
       "Signed out on this device. Server sign-out could not be confirmed.";
 }
 
-export async function api(path, method = "GET", body, headers = {}) {
+export async function api(path, method = "GET", body, headers = {}, signal) {
   const token = state.token;
   const { response, data } = await request(
     path,
@@ -70,7 +70,7 @@ export async function api(path, method = "GET", body, headers = {}) {
     body,
     headers,
     token,
-    sessionSignal(),
+    signal ? AbortSignal.any([sessionSignal(), signal]) : sessionSignal(),
   );
   if (response.status === 401 && token === state.token && token) clearSession();
   if (!response.ok)
@@ -78,7 +78,11 @@ export async function api(path, method = "GET", body, headers = {}) {
       Error(
         data?.detail || data?.message || "Request failed. Please try again.",
       ),
-      { data, status: response.status },
+      {
+        data,
+        status: response.status,
+        retryAfter: response.headers.get("Retry-After"),
+      },
     );
   return data;
 }
