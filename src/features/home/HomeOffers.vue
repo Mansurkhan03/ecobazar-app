@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from "vue";
+
 const now = ref(Date.now()),
   end = Date.parse(import.meta.env.VITE_DEAL_END || ""),
   remaining = computed(() => Math.max(0, Math.floor((end - now.value) / 1000))),

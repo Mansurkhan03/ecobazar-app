@@ -127,6 +127,7 @@ test("guest add waits for the initial quantity and survives reload", async ({
   expect(store.writes.map((x) => x.quantity)).toEqual([3]);
   expect(store.quantities.get(31)).toBe(3);
   await count(page, 3).click();
+  await expect(page).toHaveURL(site + "/cart");
   await page.reload();
   await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
     "3",

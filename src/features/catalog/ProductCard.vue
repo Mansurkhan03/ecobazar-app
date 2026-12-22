@@ -1,0 +1,40 @@
+<script setup>
+import { computed } from "vue";
+import { adjustCart } from "../cart/cart";
+import { money } from "../../shared/format/money";
+import { useVariants } from "./useVariants";
+import { useWishlist } from "../wishlist/useWishlist";
+import { state } from "../../api";
+import VariantPicker from "./VariantPicker.vue";
+
+const { choices, selected } = useVariants();
+const wish = useWishlist();
+const props = defineProps({ product: Object });
+const p = computed(() => selected(props.product));
+</script>
+<template>
+  <article class="card">
+    <button
+      class="heart"
+      :aria-label="'Save or remove ' + p.name"
+      :aria-pressed="state.wishlist.some((x) => x.id === p.id)"
+      @click="wish(p)"
+    >
+      ♡</button
+    ><RouterLink :to="'/product/' + p.id"
+      ><img loading="lazy" :src="p.images[0]" :alt="p.name" /><small
+        >{{ p.category }} · {{ p.unit }}</small
+      >
+      <h3>{{ p.name }}</h3></RouterLink
+    >
+    <VariantPicker :product="p" @select="choices[p.id] = $event" />
+    <div class="row">
+      <b>{{ money(p.price, p.currency) }}</b><button
+        :disabled="!p.stock"
+        @click="adjustCart(p, 1)"
+      >
+        + Add
+      </button>
+    </div>
+  </article>
+</template>

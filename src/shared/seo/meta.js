@@ -3,20 +3,6 @@ import { watch } from "vue";
 const origin = import.meta.env.VITE_STOREFRONT_URL || location.origin;
 const description = document.querySelector('meta[name="description"]');
 const fallback = description.content;
-const names = {
-  "/": "Fresh market",
-  "/shop": "Shop",
-  "/cart": "Shopping cart",
-  "/checkout": "Checkout",
-  "/wishlist": "Wishlist",
-  "/account": "My account",
-  "/account/orders": "Buyurtmalarim",
-  "/login": "Sign in",
-  "/register": "Create account",
-  "/recover": "Recover password",
-  "/reset": "Reset password",
-};
-
 function absolute(path) {
   const url = new URL(path, origin);
   return url.href;
@@ -92,25 +78,21 @@ export function setRouteMeta(route) {
     (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase(),
   );
   const canonical = path + (category ? "?category=" + encoded : "");
-  const title =
-    category ||
-    names[path] ||
-    route.params.slug ||
-    (path.startsWith("/orders/") ? "Order details" : "Product details");
+  const title = category || route.meta.title || route.params.slug;
   render(
     title,
     category ? "Shop " + category + " at Ecobazar." : fallback,
     absolute(canonical),
   );
-  document.querySelector('meta[name="robots"]').content =
-    ["/", "/shop"].includes(path) || path.startsWith("/info/")
-      ? "index,follow"
-      : "noindex,follow";
+  document.querySelector('meta[name="robots"]').content = route.meta.indexable
+    ? "index,follow"
+    : "noindex,follow";
 }
 
-export function useProductMeta(detail) {
-  watch(detail, (p) => {
-    if (!p) return;
+export function useProductMeta(detail, route) {
+  watch([detail, () => route.fullPath], ([p]) => {
+    if (!p || route.name !== "product" || String(p.id) !== route.params.id)
+      return;
     render(
       p.name,
       p.description || p.name,

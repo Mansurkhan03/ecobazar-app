@@ -1,0 +1,80 @@
+<script setup>
+import { useAction } from "../../shared/composables/useAction";
+import { onMounted } from "vue";
+import { useQuote } from "./useQuote";
+import { useOrderAttempt } from "./useOrderAttempt";
+import PagePanel from "../../shared/ui/PagePanel.vue";
+import BillingForm from "./BillingForm.vue";
+import OrderSummary from "./OrderSummary.vue";
+import PromoCode from "./PromoCode.vue";
+import PaymentMethods from "./PaymentMethods.vue";
+import DeliveryMethods from "./DeliveryMethods.vue";
+
+const { busy, error, fields, run } = useAction();
+const checkout = useQuote();
+const {
+  quote,
+  billing,
+  address,
+  delivery,
+  payment,
+  message,
+  previousTotal,
+  promoInput,
+  promoError,
+  ready,
+  resetDelivery,
+  recalculate,
+  changePromo,
+  price,
+} = checkout;
+const { submit, resume } = useOrderAttempt(checkout);
+onMounted(() => run(resume));
+</script>
+<template>
+  <PagePanel
+    :busy="busy"
+    :error="error"
+    class="checkout-page"
+    :fields="fields"
+    :message="message"
+    ><div class="order-layout">
+      <BillingForm
+        v-model:address="address"
+        v-model:billing="billing"
+        :busy="busy"
+        @check="run(price)"
+        @edit="resetDelivery"
+      />
+      <OrderSummary
+        :quote="quote"
+        :previous-total="previousTotal"
+        :busy="busy"
+        :ready="!!ready"
+        @confirm="run(submit)"
+      >
+        <PromoCode
+          v-model="promoInput"
+          :quote="quote"
+          :busy="busy"
+          :promo-error="promoError"
+          @apply="run(changePromo)"
+          @remove="run(() => changePromo(true))"
+        />
+        <template v-if="quote">
+          <DeliveryMethods
+            v-model="delivery"
+            :quote="quote"
+            :busy="busy"
+            @change="run(recalculate)"
+          />
+          <PaymentMethods
+            v-model="payment"
+            :quote="quote"
+            :busy="busy"
+            @change="run(recalculate)"
+          />
+        </template>
+      </OrderSummary></div
+  ></PagePanel>
+</template>

@@ -1,0 +1,54 @@
+<script setup>
+import { computed } from "vue";
+import { adjustCart } from "../cart/cart";
+import { money } from "../../shared/format/money";
+import { useVariants } from "../catalog/useVariants";
+import { useWishlist } from "./useWishlist";
+import { state } from "../../api";
+import VariantPicker from "../catalog/VariantPicker.vue";
+
+const { choices, selected } = useVariants();
+const wish = useWishlist();
+const shown = computed(() => state.wishlist.map(selected));
+</script>
+<template>
+  <section class="commerce-list">
+    <h1>My Wishlist</h1>
+    <div v-if="shown.length" class="list-box">
+      <div class="wish-row column-head">
+        <span>Product</span><span>Price</span><span>Stock Status</span
+        ><span></span>
+      </div>
+      <article v-for="p in shown" :key="p.id" class="wish-row">
+        <RouterLink class="item-name" :to="'/product/' + p.id"
+          ><img :src="p.images[0]" alt="" />
+          <h3>{{ p.name }}</h3></RouterLink
+        >
+        <div>
+          <VariantPicker :product="p" @select="choices[p.id] = $event" /><b>{{
+            money(p.price, p.currency)
+          }}</b>
+        </div>
+        <span
+          ><em :class="{ sold: !p.stock }">{{
+            p.stock ? "In Stock" : "Out of Stock"
+          }}</em></span
+        >
+        <div class="actions">
+          <button :disabled="!p.stock" @click="adjustCart(p, 1)">
+            Add to Cart</button
+          ><button
+            class="cross"
+            :aria-label="'Remove ' + p.name"
+            @click="wish(p)"
+          >
+            ×
+          </button>
+        </div>
+      </article>
+    </div>
+    <p v-else>
+      Your wishlist is empty. <RouterLink to="/shop">Browse produce</RouterLink>
+    </p>
+  </section>
+</template>

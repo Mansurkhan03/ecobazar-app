@@ -1,0 +1,87 @@
+export const routes = [
+  {
+    name: "home",
+    path: "/",
+    component: () => import("../features/home/HomePage.vue"),
+    meta: { title: "Fresh market", indexable: true },
+  },
+  {
+    name: "shop",
+    path: "/shop",
+    component: () => import("../features/catalog/CatalogPage.vue"),
+    meta: { title: "Shop", indexable: true },
+  },
+  {
+    name: "product",
+    path: "/product/:id",
+    component: () => import("../features/catalog/ProductPage.vue"),
+    meta: { title: "Product details" },
+  },
+  {
+    name: "wishlist",
+    path: "/wishlist",
+    component: () => import("../features/wishlist/WishlistPage.vue"),
+    meta: { title: "Wishlist" },
+  },
+  {
+    name: "cart",
+    path: "/cart",
+    component: () => import("../features/cart/CartPage.vue"),
+    meta: { title: "Shopping cart" },
+  },
+  {
+    name: "login",
+    path: "/login",
+    component: () => import("../features/auth/LoginPage.vue"),
+    meta: { title: "Sign in" },
+  },
+  {
+    name: "register",
+    path: "/register",
+    component: () => import("../features/auth/RegisterPage.vue"),
+    meta: { title: "Create account" },
+  },
+  {
+    name: "recover",
+    path: "/recover",
+    component: () => import("../features/auth/RecoverPage.vue"),
+    meta: { title: "Recover password" },
+  },
+  {
+    name: "reset",
+    path: "/reset",
+    component: () => import("../features/auth/ResetPage.vue"),
+    meta: { title: "Reset password" },
+  },
+  {
+    name: "checkout",
+    path: "/checkout",
+    component: () => import("../features/checkout/CheckoutPage.vue"),
+    meta: { title: "Checkout", requiresAuth: true },
+  },
+  {
+    name: "account",
+    path: "/account",
+    component: () => import("../features/account/AccountPage.vue"),
+    meta: { title: "My account", requiresAuth: true },
+  },
+  {
+    name: "orderHistory",
+    path: "/account/orders",
+    component: () => import("../features/orders/OrderHistoryPage.vue"),
+    meta: { title: "Buyurtmalarim", requiresAuth: true },
+  },
+  {
+    name: "order",
+    path: "/orders/:id",
+    component: () => import("../features/orders/OrderDetailPage.vue"),
+    meta: { title: "Order details", requiresAuth: true },
+  },
+  {
+    name: "content",
+    path: "/info/:slug",
+    component: () => import("../features/content/ContentPage.vue"),
+    meta: { title: "", indexable: true },
+  },
+  { path: "/:pathMatch(.*)*", redirect: { name: "shop" } },
+];

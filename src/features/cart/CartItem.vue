@@ -1,0 +1,50 @@
+<script setup>
+import { money } from "../../shared/format/money";
+import { adjustCart, setQuantity } from "./cart";
+
+defineProps({ line: Object });
+function editQuantity(line, input) {
+  const value = input.valueAsNumber;
+  input.value = line.quantity;
+  setQuantity(line.product, value > 0 ? value : NaN);
+}
+</script>
+<template>
+  <article class="basket-row">
+    <RouterLink class="item-name" :to="'/product/' + line.product.id"
+      ><img :src="line.product.images[0]" alt="" />{{ line.product.name }}
+      {{ line.product.variantLabel }}</RouterLink
+    ><span>{{ money(line.product.price, line.product.currency) }}</span>
+    <div class="stepper">
+      <button
+        aria-label="Decrease quantity"
+        :disabled="line.quantity <= 1"
+        @click="adjustCart(line.product, -1)"
+      >
+        −</button
+      ><input
+        aria-label="Quantity"
+        type="number"
+        min="1"
+        :max="line.product.stock"
+        :value="line.quantity"
+        @change="editQuantity(line, $event.target)"
+      /><button
+        aria-label="Increase quantity"
+        :disabled="line.quantity >= line.product.stock"
+        @click="adjustCart(line.product, 1)"
+      >
+        +
+      </button>
+    </div>
+    <b>{{
+      money(line.product.price * line.quantity, line.product.currency)
+    }}</b><button
+      class="cross"
+      aria-label="Remove"
+      @click="setQuantity(line.product, 0)"
+    >
+      ×
+    </button>
+  </article>
+</template>

@@ -322,3 +322,15 @@
 .payment-methods input {
   accent-color: #00b207;
 }
+.account-link {
+  color: #267329;
+  font-weight: 600;
+}
+.account-link:hover {
+  text-decoration: underline;
+}
+.summary-box .saving,
+.panel .saving {
+  color: #137434;
+  font-weight: 600;
+}

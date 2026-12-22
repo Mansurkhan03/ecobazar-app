@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { api, money } from "./api";
+import { api } from "../../api";
+import { money } from "../../shared/format/money";
+
 const props = defineProps({ order: { type: Object, required: true } });
 const emit = defineEmits(["refresh"]);
 const notes = ref(""),
