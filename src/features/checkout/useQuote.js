@@ -6,6 +6,7 @@ export function useQuote() {
   const quote = ref(),
     billing = ref({}),
     address = ref(""),
+    zone = ref(""),
     delivery = ref(""),
     payment = ref(""),
     message = ref("");
@@ -49,12 +50,12 @@ export function useQuote() {
           billing.value.last,
           billing.value.company,
           address.value,
-          billing.value.region,
           billing.value.country,
           billing.value.zip,
         ]
           .filter(Boolean)
           .join(", "),
+        deliveryZoneId: zone.value || undefined,
         delivery: delivery.value || undefined,
         payment: payment.value || undefined,
         promoCode: appliedCode.value || undefined,
@@ -65,6 +66,7 @@ export function useQuote() {
   }
   function displayQuote(next) {
     quote.value = next;
+    zone.value = next.deliveryZoneId ?? zone.value;
     delivery.value = quote.value.delivery || "";
     payment.value = quote.value.payment || "";
   }
@@ -90,6 +92,7 @@ export function useQuote() {
   return {
     quote,
     billing,
+    zone,
     address,
     delivery,
     payment,

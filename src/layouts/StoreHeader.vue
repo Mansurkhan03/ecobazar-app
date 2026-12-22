@@ -1,4 +1,6 @@
 <script setup>
+import { cartCurrency } from "../features/cart/cartCurrency";
+import { store } from "../features/settings/useStoreSettings";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { state } from "../api";
@@ -21,8 +23,9 @@ watch(
 <template>
   <div class="utility">
     <span
-      ><img src="/shopery/3026d.svg" alt="" />Store Location: Lincoln- 344,
-      Illinois, Chicago, USA</span
+      ><img src="/shopery/3026d.svg" alt="" />{{
+        store.storeAddress || store.storeName
+      }}</span
     ><span
       >Eng ·
       <RouterLink :to="state.token ? '/account' : '/login'">{{
@@ -36,7 +39,7 @@ watch(
   </div>
   <header>
     <RouterLink class="brand" to="/"
-      ><img src="/shopery/46f4f.svg" alt="" />Ecobazar</RouterLink
+      ><img src="/shopery/46f4f.svg" alt="" />{{ store.storeName }}</RouterLink
     >
     <form
       class="search"
@@ -59,10 +62,10 @@ watch(
         ><img src="/shopery/528ca.svg" alt="" /><span aria-live="polite"
           >Shopping cart ({{ cartCount }})<b v-if="state.cartPending"
             >Updating…</b
-          ><b v-else-if="$route.name !== 'checkout'">{{
+          ><b v-else-if="$route.name !== 'checkout' && cartCurrency">{{
             money(
               state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
-              state.cart[0]?.product.currency || "USD",
+              cartCurrency,
             )
           }}</b></span
         ></RouterLink

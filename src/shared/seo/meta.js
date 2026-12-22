@@ -1,3 +1,4 @@
+import { store } from "../../features/settings/useStoreSettings";
 import { watch } from "vue";
 
 const origin = import.meta.env.VITE_STOREFRONT_URL || location.origin;
@@ -8,8 +9,17 @@ function absolute(path) {
   return url.href;
 }
 
+let current;
+watch(
+  () => store.storeName,
+  () => {
+    if (current) render(...current);
+  },
+);
 function render(title, summary, url, product) {
-  document.title = title + " — Ecobazar";
+  current = [title, summary, url, product];
+  summary = typeof summary === "function" ? summary() : summary;
+  document.title = title + " — " + store.storeName;
   description.content = summary;
   document.querySelector('link[rel="canonical"]').href = url;
   const image = product?.images?.[0] ? absolute(product.images[0]) : "";
@@ -87,7 +97,9 @@ export function setRouteMeta(route) {
   const title = category || route.meta.title || route.params.slug;
   render(
     title,
-    category ? "Shop " + category + " at Ecobazar." : fallback,
+    category
+      ? () => "Shop " + category + " at " + store.storeName + "."
+      : fallback,
     absolute(canonical),
   );
   document.querySelector('meta[name="robots"]').content = route.meta.indexable

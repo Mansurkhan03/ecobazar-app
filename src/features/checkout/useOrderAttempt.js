@@ -55,6 +55,11 @@ export function useOrderAttempt({
         if (address.value) await requestQuote();
         return;
       }
+      if (
+        e.status === 422 &&
+        e.data?.violations?.some((v) => v.propertyPath === "deliveryZoneId")
+      )
+        invalidate();
       if (e.status !== 409) throw e;
       invalidate();
       if (e.data?.code === "PRICE_CHANGED" && e.data.quote) {

@@ -65,6 +65,8 @@ async function mockCart(page, { buyer = false, initial, firstWrite } = {}) {
   await page.route("**/api/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.slice(4);
+    if (path === "/settings")
+      return route.fulfill({ json: { currency: "UZS", storeName: "Farm" } });
     if (path === "/products/7") return route.fulfill({ json: product });
     if (path === "/wishlist") return route.fulfill({ json: [] });
     if (path === "/cart") {

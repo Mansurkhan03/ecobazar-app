@@ -1,5 +1,7 @@
 <script setup>
+import DeliveryZoneSelector from "./DeliveryZoneSelector.vue";
 defineProps({ busy: Boolean });
+const zone = defineModel("zone");
 const billing = defineModel("billing"),
   address = defineModel("address");
 defineEmits(["check", "edit"]);
@@ -35,13 +37,13 @@ defineEmits(["check", "edit"]);
       ><label
         v-for="[key, label] in [
           ['country', 'Country / Region'],
-          ['region', 'State'],
           ['zip', 'Zip code'],
         ]"
         :key="key"
         >{{ label
         }}<input :disabled="busy" v-model="billing[key]" :placeholder="label"
       /></label>
+      <DeliveryZoneSelector v-model="zone" :busy="busy" />
     </div>
     <button :disabled="busy">Check delivery options</button>
   </form>

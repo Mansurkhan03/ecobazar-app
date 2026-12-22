@@ -1,11 +1,13 @@
 <script setup>
+import DeliveryZoneSelector from "../checkout/DeliveryZoneSelector.vue";
 import { useAction } from "../../shared/composables/useAction";
 import { ref, onMounted } from "vue";
 import { api, logout } from "../../api";
 import PagePanel from "../../shared/ui/PagePanel.vue";
 
 const { busy, error, fields, run } = useAction();
-const data = ref(),
+const zone = ref(""),
+  data = ref(),
   name = ref(""),
   editing = ref(null),
   address = ref("");
@@ -19,9 +21,10 @@ async function saveAddress() {
       ? "/me/addresses/" + encodeURIComponent(editing.value)
       : "/me/addresses",
     editing.value ? "PUT" : "POST",
-    { address: address.value },
+    { address: address.value, deliveryZoneId: zone.value || null },
   );
   address.value = "";
+  zone.value = "";
   editing.value = null;
   await loadAccount();
 }
@@ -52,6 +55,7 @@ onMounted(() => run(loadAccount));
           @click="
             editing = a.id;
             address = a.address;
+            zone = a.deliveryZoneId ?? '';
           "
         >
           Edit
@@ -68,7 +72,8 @@ onMounted(() => run(loadAccount));
         </button>
       </p>
       <form @submit.prevent="run(saveAddress)">
-        <label>Address<textarea required v-model="address" /></label
+        <DeliveryZoneSelector v-model="zone" :busy="busy" /><label
+          >Address<textarea required v-model="address" /></label
         ><button :disabled="busy">Save address</button>
       </form> </template
     ><button @click="logout">Sign out</button></PagePanel

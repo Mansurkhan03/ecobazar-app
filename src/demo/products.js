@@ -1,0 +1,21 @@
+export const samples = [
+  ["Vine tomatoes", "1ce93.png", "Vegetables"],
+  ["Orchard apples", "9424a.png", "Fruit"],
+  ["Fresh cauliflower", "b162a.png", "Vegetables"],
+  ["Surjapur mango", "1b7b7.png", "Fruit"],
+  ["Green lettuce", "c3d31.png", "Vegetables"],
+  ["Eggplant", "fab02.png", "Vegetables"],
+  ["Green chilli", "1171f.png", "Vegetables"],
+  ["Fresh eggplant", "4c8e3.png", "Vegetables"],
+].map(([name, file, category], i) => ({
+  id: String(i + 1),
+  name,
+  category,
+  price: 1499,
+  currency: "USD",
+  stock: 20,
+  unit: "1 kg",
+  images: ["/shopery/" + file],
+  description: "Fresh seasonal produce, selected for your weekly shop.",
+  reviews: [],
+}));

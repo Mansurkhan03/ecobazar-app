@@ -1,15 +1,25 @@
 <script setup>
-import { productOffer } from "../catalog/productOffer";
-import { base } from "../../shared/api";
-import { money } from "../../shared/format/money";
-import HomeIntro from "./HomeIntro.vue";
-import HomeStories from "./HomeStories.vue";
-import HomeOffers from "./HomeOffers.vue";
 import CatalogPage from "../catalog/CatalogPage.vue";
+import { productOffer } from "../catalog/productOffer";
+import { defineAsyncComponent } from "vue";
+import { demo } from "../../shared/api";
+import { money } from "../../shared/format/money";
+const HomeIntro =
+  import.meta.env.DEV &&
+  demo &&
+  defineAsyncComponent(() => import("../../demo/HomeIntro.vue"));
+const HomeStories =
+  import.meta.env.DEV &&
+  demo &&
+  defineAsyncComponent(() => import("../../demo/HomeStories.vue"));
+const HomeOffers =
+  import.meta.env.DEV &&
+  demo &&
+  defineAsyncComponent(() => import("../../demo/HomeOffers.vue"));
 </script>
 <template>
-  <HomeIntro /><CatalogPage home v-slot="{ items }">
-    <HomeOffers />
+  <HomeIntro v-if="HomeIntro" /><CatalogPage home v-slot="{ items }">
+    <HomeOffers v-if="HomeOffers" />
     <section v-if="items.length" class="featured">
       <h2>Featured Products</h2>
       <div class="grid">
@@ -26,6 +36,6 @@ import CatalogPage from "../catalog/CatalogPage.vue";
         >
       </div>
     </section>
-    <HomeStories v-if="!base" />
+    <HomeStories v-if="HomeStories" />
   </CatalogPage>
 </template>

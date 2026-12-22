@@ -1,10 +1,22 @@
+<script setup>
+import { demo } from "../shared/api";
+import { store } from "../features/settings/useStoreSettings";
+</script>
 <template>
   <footer>
     <section>
       <RouterLink class="brand" to="/"
-        ><img src="/shopery/46f4f.svg" alt="" />Ecobazar</RouterLink
+        ><img src="/shopery/46f4f.svg" alt="" />{{
+          store.storeName
+        }}</RouterLink
       >
-      <p>Fresh &amp; Healthy Organic Food</p>
+      <p v-if="store.storeAddress">{{ store.storeAddress }}</p>
+      <p v-if="store.contactEmail">
+        <a :href="'mailto:' + store.contactEmail">{{ store.contactEmail }}</a>
+      </p>
+      <p v-if="store.contactPhone">
+        <a :href="'tel:' + store.contactPhone">{{ store.contactPhone }}</a>
+      </p>
     </section>
     <section>
       <h3>My Account</h3>
@@ -29,7 +41,7 @@
         >{{ s }}</RouterLink
       >
     </section>
-    <section>
+    <section v-if="demo">
       <h3>Instagram</h3>
       <div class="insta">
         <img

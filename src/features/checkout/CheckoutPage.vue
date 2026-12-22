@@ -1,6 +1,6 @@
 <script setup>
 import { useAction } from "../../shared/composables/useAction";
-import { onMounted } from "vue";
+import { onMounted, watch } from "vue";
 import { useQuote } from "./useQuote";
 import { useOrderAttempt } from "./useOrderAttempt";
 import PagePanel from "../../shared/ui/PagePanel.vue";
@@ -15,6 +15,7 @@ const checkout = useQuote();
 const {
   quote,
   billing,
+  zone,
   address,
   delivery,
   payment,
@@ -30,6 +31,11 @@ const {
 } = checkout;
 const { submit, resume } = useOrderAttempt(checkout);
 onMounted(() => run(resume));
+watch(zone, () => {
+  if (busy.value) return;
+  resetDelivery();
+  if (address.value.trim()) run(price);
+});
 </script>
 <template>
   <PagePanel
@@ -41,6 +47,7 @@ onMounted(() => run(resume));
     ><div class="order-layout">
       <BillingForm
         v-model:address="address"
+        v-model:zone="zone"
         v-model:billing="billing"
         :busy="busy"
         @check="run(price)"
