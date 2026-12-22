@@ -1,6 +1,37 @@
-# Ecobazar storefront
+# EcoBazar · Storefront
 
-Use Node 22 and run `npm ci && npm run dev`, or run `docker compose up dev` on port 5173. Development with no API URL supplies a six-product sample market in USD. Sample carts and wishlists persist in this browser. Live accounts, editable store information, reviews, checkout and orders require the API.
+A Vue 3 storefront for browsing groceries, choosing product variants and placing orders. You can try the catalog, cart and wishlist locally before setting up a database.
+
+[Storefront](https://github.com/Mansurkhan03/ecobazar-app) · [Commerce API](https://github.com/Mansurkhan03/ecobazar-api) · [Admin dashboard](https://github.com/Mansurkhan03/ecobazar-admin)
+
+## Try the sample store
+
+With Node.js 22 and npm installed, run these commands from the repository root. Leave `VITE_API_URL` unset for this walkthrough.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173). Add a product to your cart, save another to the wishlist, then reload. Both lists should survive the refresh. This mode uses six sample products priced in USD. For a containerized start, run `docker compose up dev` instead.
+
+## Connect to a live catalog
+
+1. Start the [Symfony API](https://github.com/Mansurkhan03/ecobazar-api#run-locally). Publish a stocked product through the admin dashboard.
+2. Set `VITE_API_URL=http://localhost:8507/api` in `.env.local` for the default local backend. Restart Vite.
+3. Sign in to try reviews, checkout and order history. Checkout also needs an enabled delivery method that matches the address.
+
+| Where to start | What to look for |
+| --- | --- |
+| [Market](src/Market.vue) and [variant picker](src/VariantPicker.vue) | Product discovery and variant selection |
+| [API client](src/api.js) | Requests to the commerce backend |
+| [Commerce design](docs/commerce-design.md) | Decisions behind the shopping experience |
+
+## Development checks
+
+Run `npm run check` for linting, formatting checks and a production build. For browser tests, run `npx playwright install chromium` once and then `npm test`.
+
+## API configuration
 
 Copy `.env.example` to `.env.local` and set VITE_API_URL to the customer API base before starting Vite or building. The URL becomes public bundle configuration. Allow the storefront origin for credentialed requests on the API. Live guest carts assume an API-managed cookie and server-side merge on login. Live wishlists and checkout assume a signed-in customer. Confirm those policies with the backend. Payment provider, service area, available methods, currency and fees come from API responses.
 
