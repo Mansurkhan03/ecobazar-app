@@ -55,7 +55,11 @@ async function review() {
   <p v-else-if="err" role="alert">{{ err }}</p>
   <section v-else-if="detail" class="product">
     <div>
-      <img :src="detail.images[image]" :alt="detail.name" /><button
+      <img
+        fetchpriority="high"
+        :src="detail.images[image]"
+        :alt="detail.name"
+      /><button
         v-for="(_, i) in detail.images"
         v-show="detail.images.length > 1"
         @click="image = i"

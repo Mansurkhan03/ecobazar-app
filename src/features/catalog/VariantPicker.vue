@@ -1,6 +1,15 @@
-<script setup>
-defineProps({ product: Object });
-defineEmits(["select"]);
+<script setup lang="ts">
+import type { Variant } from "./product.types";
+defineProps<{
+  product: {
+    variants?: Variant[];
+    variantId?: number;
+    variantLabel?: string;
+    sku?: string;
+    stock: number;
+  };
+}>();
+defineEmits<{ select: [id: number] }>();
 </script>
 <template>
   <div v-if="product.variants?.length" class="packs">

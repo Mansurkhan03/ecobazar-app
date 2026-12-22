@@ -1,13 +1,17 @@
+import type { Quote } from "./checkout.types";
+import type { ApiError } from "../../shared/api/types";
 import { ref, computed } from "vue";
 import { api } from "../../api";
 import { withCart } from "../cart/cart";
 
 export function useQuote() {
-  const quote = ref(),
-    billing = ref({}),
+  const quote = ref<Quote | null>(),
+    billing = ref<
+      Partial<Record<"first" | "last" | "company" | "country" | "zip", string>>
+    >({}),
     address = ref(""),
-    zone = ref(""),
-    delivery = ref(""),
+    zone = ref<number | "">(""),
+    delivery = ref<number | "">(""),
     payment = ref(""),
     message = ref("");
   const previousTotal = ref("");
@@ -20,7 +24,9 @@ export function useQuote() {
   const promoInput = ref(""),
     appliedCode = ref(""),
     promoError = ref("");
-  function rejectPromo(e) {
+  function rejectPromo(error: unknown) {
+    if (!(error instanceof Error)) return false;
+    const e = error as Partial<ApiError> & Error;
     if (!e.data?.code?.startsWith("promo_")) return false;
     invalidate();
     promoError.value = e.message;
@@ -44,7 +50,7 @@ export function useQuote() {
   }
   async function requestQuote() {
     const next = await withCart(() =>
-      api("/checkout/quote", "POST", {
+      api<Quote>("/checkout/quote", "POST", {
         address: [
           billing.value.first,
           billing.value.last,
@@ -64,7 +70,7 @@ export function useQuote() {
     previousTotal.value = "";
     displayQuote(next);
   }
-  function displayQuote(next) {
+  function displayQuote(next: Quote) {
     quote.value = next;
     zone.value = next.deliveryZoneId ?? zone.value;
     delivery.value = quote.value.delivery || "";

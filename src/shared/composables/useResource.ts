@@ -1,8 +1,11 @@
-import { ref, watch } from "vue";
+import { ref, shallowRef, watch } from "vue";
 
 // Only the latest route may publish its response, including errors.
-export function useResource(source, load) {
-  const data = ref(),
+export function useResource<S, T>(
+  source: () => S,
+  load: (value: S) => Promise<T>,
+) {
+  const data = shallowRef<T>(),
     busy = ref(false),
     error = ref("");
   const revision = ref(0);
@@ -20,7 +23,7 @@ export function useResource(source, load) {
         const result = await load(value);
         if (current) data.value = result;
       } catch (e) {
-        if (current) error.value = e.message;
+        if (current) error.value = e instanceof Error ? e.message : String(e);
       } finally {
         if (current) busy.value = false;
       }

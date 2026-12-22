@@ -46,3 +46,83 @@ onUnmounted(() => clearInterval(timer));
     <RouterLink class="cta" to="/shop">Shop now →</RouterLink>
   </section>
 </template>
+
+<style>
+.offers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 5vw 0;
+}
+.offers article {
+  padding: 6% 5%;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  min-height: clamp(150px, 14vw, 260px);
+}
+.offers a {
+  display: inline-block;
+  background: white;
+  border-radius: 2rem;
+  padding: 8px 18px;
+  color: #008307;
+  font-weight: 600;
+}
+.bestdeal {
+  text-align: center;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 5vw 18px;
+  background: #edf2ee url(/shopery/689f9.png) 8% center/27% auto no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.bestdeal:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url(/shopery/5c95d.png) 94% bottom/36% auto no-repeat;
+}
+.bestdeal h2 {
+  color: #002603;
+  margin: 10px auto 24px;
+}
+.clock {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.clock span {
+  background: white;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.clock b {
+  display: block;
+  color: var(--green);
+  font-size: 24px;
+}
+@media (max-width: 760px) {
+  .offers {
+    grid-template-columns: 1fr;
+  }
+  .offers article {
+    padding: 16px 25px;
+  }
+  .bestdeal {
+    padding: 2.5rem 1rem 6rem;
+    background-size: 26%;
+    background-position: left bottom;
+  }
+  .bestdeal:after {
+    background-position: right bottom;
+  }
+  .bestdeal h2 {
+    font-size: 26px;
+  }
+}
+</style>

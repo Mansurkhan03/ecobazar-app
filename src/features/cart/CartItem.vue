@@ -12,7 +12,9 @@ function editQuantity(line, input) {
 <template>
   <article class="basket-row">
     <RouterLink class="item-name" :to="'/product/' + line.product.id"
-      ><img :src="line.product.images[0]" alt="" />{{ line.product.name }}
+      ><img loading="lazy" :src="line.product.images[0]" alt="" />{{
+        line.product.name
+      }}
       {{ line.product.variantLabel }}</RouterLink
     ><span>{{ money(line.product.price, line.product.currency) }}</span>
     <div class="stepper">

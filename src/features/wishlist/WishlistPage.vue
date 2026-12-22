@@ -1,4 +1,5 @@
 <script setup>
+import "../../commerce.css";
 import { computed } from "vue";
 import { adjustCart } from "../cart/cart";
 import { money } from "../../shared/format/money";
@@ -21,7 +22,7 @@ const shown = computed(() => state.wishlist.map(selected));
       </div>
       <article v-for="p in shown" :key="p.id" class="wish-row">
         <RouterLink class="item-name" :to="'/product/' + p.id"
-          ><img :src="p.images[0]" alt="" />
+          ><img loading="lazy" :src="p.images[0]" alt="" />
           <h3>{{ p.name }}</h3></RouterLink
         >
         <div>

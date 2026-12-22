@@ -1,4 +1,5 @@
 <script setup>
+import "../../commerce.css";
 import { useAction } from "../../shared/composables/useAction";
 import { onMounted, watch } from "vue";
 import { useQuote } from "./useQuote";

@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { useRoute } from "vue-router";
 import { useResource } from "../../shared/composables/useResource";
-import { api } from "../../api";
+import { listOrders } from "./api";
 import { money } from "../../shared/format/money";
 import { paymentState } from "./payment";
 import PagePanel from "../../shared/ui/PagePanel.vue";
@@ -14,7 +14,7 @@ const { data, busy, error, reload } = useResource(
     const requested = Number(value);
     const page =
       Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
-    return api("/orders?page=" + page + "&limit=10");
+    return listOrders(page);
   },
 );
 </script>

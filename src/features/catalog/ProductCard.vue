@@ -9,7 +9,7 @@ import VariantPicker from "./VariantPicker.vue";
 
 const { choices, selected } = useVariants();
 const wish = useWishlist();
-const props = defineProps({ product: Object });
+const props = defineProps({ product: Object, priority: Boolean });
 const p = computed(() => selected(props.product));
 </script>
 <template>
@@ -22,9 +22,14 @@ const p = computed(() => selected(props.product));
     >
       ♡</button
     ><RouterLink :to="'/product/' + p.id"
-      ><img loading="lazy" :src="p.images[0]" :alt="p.name" /><small
-        >{{ p.category }} · {{ p.unit }}</small
-      >
+      ><img
+        :loading="priority ? 'eager' : 'lazy'"
+        :fetchpriority="priority ? 'high' : 'auto'"
+        width="260"
+        height="200"
+        :src="p.images[0]"
+        :alt="p.name"
+      /><small>{{ p.category }} · {{ p.unit }}</small>
       <h3>{{ p.name }}</h3></RouterLink
     >
     <VariantPicker :product="p" @select="choices[p.id] = $event" />

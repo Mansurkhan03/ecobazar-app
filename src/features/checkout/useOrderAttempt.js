@@ -1,4 +1,4 @@
-import { api } from "../../api";
+import { placeOrder } from "../orders/api";
 import { withCart, clearCart } from "../cart/cart";
 import { money } from "../../shared/format/money";
 import { paymeUrl } from "../orders/payment";
@@ -33,15 +33,13 @@ export function useOrderAttempt({
     const pending = JSON.parse(attempt);
     try {
       const order = await withCart(() =>
-        api(
-          "/orders",
-          "POST",
+        placeOrder(
           {
             quoteId: pending.quoteId,
             expectedTotal: pending.expectedTotal,
             promoCode: pending.promoCode,
           },
-          { "Idempotency-Key": pending.key },
+          pending.key,
         ),
       );
       sessionStorage.removeItem("checkoutAttempt");

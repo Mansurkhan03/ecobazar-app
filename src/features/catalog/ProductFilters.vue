@@ -1,4 +1,5 @@
 <script setup>
+import "./catalog.css";
 import { useRoute } from "vue-router";
 
 const route = useRoute();

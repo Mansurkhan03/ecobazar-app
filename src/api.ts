@@ -1,8 +1,9 @@
+import type { ApiError } from "./shared/api/types";
 import { reactive } from "vue";
 import { base, demo, request } from "./shared/api";
-function saved(key) {
+function saved(key: string) {
   try {
-    return JSON.parse(localStorage.getItem(key)) || [];
+    return JSON.parse(localStorage.getItem(key) ?? "null") || [];
   } catch {
     return [];
   }
@@ -35,7 +36,7 @@ function clearSession() {
   }
 }
 
-async function revoke(token) {
+async function revoke(token: string) {
   try {
     const response = await fetch(base + "/auth/logout", {
       method: "POST",
@@ -62,7 +63,13 @@ export async function logout() {
       "Signed out on this device. Server sign-out could not be confirmed.";
 }
 
-export async function api(path, method = "GET", body, headers = {}, signal) {
+export async function api<T = unknown>(
+  path: string,
+  method = "GET",
+  body?: unknown,
+  headers: Record<string, string> = {},
+  signal?: AbortSignal,
+): Promise<T> {
   const token = state.token;
   const { response, data } = await request(
     path,
@@ -83,6 +90,6 @@ export async function api(path, method = "GET", body, headers = {}, signal) {
         status: response.status,
         retryAfter: response.headers.get("Retry-After"),
       },
-    );
+    ) satisfies ApiError;
   return data;
 }

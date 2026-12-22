@@ -1,4 +1,5 @@
 <script setup>
+import "../../commerce.css";
 import { state } from "../../api";
 import CartItem from "./CartItem.vue";
 import CartSummary from "./CartSummary.vue";

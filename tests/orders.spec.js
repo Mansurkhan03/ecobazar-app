@@ -82,10 +82,40 @@ test("customer pages through orders and tracks a shipment", async ({
 test("email link retains the order destination through sign-in", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:5185/orders/42");
-  await expect
-    .poll(() => decodeURIComponent(page.url()))
-    .toContain("/login?next=/orders/42");
+  const site = "http://127.0.0.1:5185";
+  const chunks = [];
+  page.on("request", (request) => {
+    if (request.url().includes("OrderDetailPage.vue"))
+      chunks.push(request.url());
+  });
+  await page.route("**/api/**", (route) => {
+    const responses = {
+      "/api/settings": { storeName: "Ecobazar", currency: "UZS" },
+      "/api/auth/login": { token: "buyer" },
+      "/api/cart": { items: [] },
+      "/api/wishlist": [],
+      "/api/orders/42": {
+        id: 42,
+        number: "EC-42",
+        status: "cancelled",
+        paymentStatus: "cancelled",
+        currency: "UZS",
+        total: 500,
+        deliveryFee: 0,
+        items: [],
+      },
+    };
+    const json = responses[new URL(route.request().url()).pathname];
+    return json ? route.fulfill({ json }) : route.abort();
+  });
+  await page.goto(site + "/orders/42");
+  await expect(page).toHaveURL(site + "/login?next=/orders/42");
+  expect(chunks).toHaveLength(0);
+  await page.getByLabel("Email").fill("buyer@example.test");
+  await page.getByLabel("Password").fill("test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(site + "/orders/42");
+  await expect(page.getByRole("heading", { name: "EC-42" })).toBeVisible();
 });
 
 async function openReturn(page, onSubmit) {

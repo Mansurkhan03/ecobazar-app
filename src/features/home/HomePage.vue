@@ -1,5 +1,5 @@
 <script setup>
-import CatalogPage from "../catalog/CatalogPage.vue";
+import CatalogGrid from "../catalog/CatalogGrid.vue";
 import { productOffer } from "../catalog/productOffer";
 import { defineAsyncComponent } from "vue";
 import { demo } from "../../shared/api";
@@ -18,7 +18,7 @@ const HomeOffers =
   defineAsyncComponent(() => import("../../demo/HomeOffers.vue"));
 </script>
 <template>
-  <HomeIntro v-if="HomeIntro" /><CatalogPage home v-slot="{ items }">
+  <HomeIntro v-if="HomeIntro" /><CatalogGrid home v-slot="{ items }">
     <HomeOffers v-if="HomeOffers" />
     <section v-if="items.length" class="featured">
       <h2>Featured Products</h2>
@@ -28,7 +28,13 @@ const HomeOffers =
           :key="p.id"
           class="card"
           :to="'/product/' + p.id"
-          ><img :src="p.images[0]" :alt="p.name" />
+          ><img
+            loading="lazy"
+            width="260"
+            height="200"
+            :src="p.images[0]"
+            :alt="p.name"
+          />
           <h3>{{ p.name }}</h3>
           <b>{{
             p.stock ? money(p.price, p.currency) : "Out of stock"
@@ -37,5 +43,5 @@ const HomeOffers =
       </div>
     </section>
     <HomeStories v-if="HomeStories" />
-  </CatalogPage>
+  </CatalogGrid>
 </template>

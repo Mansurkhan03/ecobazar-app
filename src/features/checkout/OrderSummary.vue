@@ -1,12 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { Quote } from "./checkout.types";
 import { money } from "../../shared/format/money";
 
-defineProps({
-  quote: Object,
-  previousTotal: String,
-  busy: Boolean,
-  ready: Boolean,
-});
+defineProps<{
+  quote?: Quote | null;
+  previousTotal?: string;
+  busy: boolean;
+  ready: boolean;
+}>();
 defineEmits(["confirm"]);
 </script>
 <template>
@@ -24,15 +25,15 @@ defineEmits(["confirm"]);
       v-for="item in quote?.items"
       :key="item.variantId"
     >
-      <img v-if="item.imageUrl" :src="item.imageUrl" alt="" />
+      <img loading="lazy" v-if="item.imageUrl" :src="item.imageUrl" alt="" />
       <span
         >{{ item.title }} {{ item.variantLabel }}
         <small
-          >{{ money(item.unitPrice, quote.currency) }} ×
+          >{{ money(item.unitPrice, quote!.currency) }} ×
           {{ item.quantity }}</small
         ></span
       >
-      <b>{{ money(item.lineTotal, quote.currency) }}</b>
+      <b>{{ money(item.lineTotal, quote!.currency) }}</b>
     </div>
     <slot />
     <p v-if="!quote">

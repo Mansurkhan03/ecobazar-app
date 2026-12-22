@@ -135,67 +135,6 @@
   margin-top: 20px;
   text-align: center;
 }
-.shop-list {
-  display: grid;
-  grid-template-columns: minmax(160px, 312fr) minmax(0, 984fr);
-  gap: 24px;
-  padding-block: 32px 80px;
-  align-items: start;
-}
-.shop-list > .heading {
-  display: none;
-}
-.filter-toggle {
-  justify-self: start;
-  padding-inline: 30px;
-}
-.sort-bar,
-.sort-bar label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.sort-bar {
-  justify-content: space-between;
-  min-height: 45px;
-  font-size: 14px;
-  color: #666;
-}
-.filter-rail label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0;
-}
-.filter-rail input {
-  accent-color: #00b207;
-}
-.sidebar-art {
-  margin-top: 30px;
-  aspect-ratio: 312/295;
-  background: url(/shopery/shop-sidebar.jpg) center/cover;
-  border-radius: 8px;
-}
-.shop-list > .grid {
-  grid-column: 2;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-.shop-list .card {
-  border-radius: 8px;
-  padding: 16px;
-}
-.shop-list .card img {
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-.shop-list > nav,
-.shop-list > p {
-  grid-column: 2;
-}
-.shop-list.filters-hidden > .grid {
-  grid-column: 1/-1;
-}
 .checkout-page.panel {
   max-width: none;
   padding: 0;
@@ -240,26 +179,6 @@
   margin-top: 16px;
 }
 @media (max-width: 800px) {
-  .shop-list {
-    grid-template-columns: 1fr auto;
-  }
-  .sort-bar {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  .filter-rail,
-  .shop-list > .grid,
-  .shop-list > p,
-  .shop-list > nav {
-    grid-column: 1/-1;
-  }
-  .shop-list > .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .sidebar-art {
-    display: none;
-  }
   .order-layout {
     grid-template-columns: 1fr;
   }
@@ -283,9 +202,6 @@
   .billing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .shop-list .card {
-    padding: 10px;
-  }
   .summary-box {
     padding: 18px;
   }
@@ -297,13 +213,6 @@
 }
 .wish-row .actions {
   justify-content: flex-end;
-}
-.crumb {
-  background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3)),
-    url(/shopery/c418f.png);
-  background-size: cover;
-  background-position: center;
 }
 .payment-methods {
   padding: 0;
@@ -321,16 +230,4 @@
 }
 .payment-methods input {
   accent-color: #00b207;
-}
-.account-link {
-  color: #267329;
-  font-weight: 600;
-}
-.account-link:hover {
-  text-decoration: underline;
-}
-.summary-box .saving,
-.panel .saving {
-  color: #137434;
-  font-weight: 600;
 }

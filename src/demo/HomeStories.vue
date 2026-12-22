@@ -53,3 +53,75 @@ const reviews = [
     </div>
   </section>
 </template>
+
+<style>
+.stories,
+.news {
+  text-align: center;
+  margin-block: 5vw;
+}
+.stories {
+  padding-top: 4vw;
+  background: #edf2ee;
+  box-shadow: 0 0 0 100vmax #edf2ee;
+  clip-path: inset(0 -100vmax);
+}
+.stories h2,
+.news h2 {
+  font-size: clamp(28px, 2.4vw, 40px);
+}
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 2rem auto;
+}
+.story-grid figure {
+  margin: 0;
+}
+.story-grid blockquote {
+  margin: 0 0 1rem;
+  background: white;
+  border-radius: 8px;
+  padding: 1.7rem;
+  color: #406347;
+}
+.story-grid blockquote img,
+.story-grid small {
+  display: block;
+  margin: 0 auto 0.6rem;
+}
+.story-grid figure > img {
+  width: 56px;
+  border-radius: 50%;
+}
+.farm {
+  background:
+    linear-gradient(#00260360, #00260360),
+    url(/shopery/1d413.png) center/cover;
+  color: white;
+  border-radius: 12px;
+  padding: 9vw 15%;
+}
+.news article {
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #dae5da;
+  border-radius: 8px;
+}
+.news article img {
+  width: 100%;
+  border-radius: 5px;
+}
+.news a {
+  color: #168329;
+}
+@media (max-width: 760px) {
+  .story-grid {
+    grid-template-columns: 1fr;
+  }
+  .story-grid blockquote {
+    padding: 1rem;
+  }
+}
+</style>

@@ -1,5 +1,5 @@
 import { ref, watch } from "vue";
-import { api } from "../../api";
+import { getOrder } from "./api";
 import { nextCheck, retryDelay } from "./trackingPolicy";
 
 export function useOrderTracking(source) {
@@ -37,13 +37,7 @@ export function useOrderTracking(source) {
             controller.signal,
             AbortSignal.timeout(15000),
           ]);
-          const order = await api(
-            "/orders/" + encodeURIComponent(id),
-            "GET",
-            undefined,
-            {},
-            signal,
-          );
+          const order = await getOrder(id, signal);
           if (controller.signal.aborted) return;
           if (!Array.isArray(order?.items))
             throw Error("Incomplete order response.");

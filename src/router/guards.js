@@ -24,6 +24,8 @@ export function installGuards(router) {
     };
     if (router.resolve(target).path !== to.path)
       return { ...target, replace: true };
+    // Avoid downloading a protected route chunk just to redirect a guest.
+    if (to.meta.requiresAuth && !state.token) return login(to);
   });
   // A session can expire while the page chunk is loading.
   router.beforeResolve((to) => {
