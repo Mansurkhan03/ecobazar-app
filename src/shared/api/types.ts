@@ -1,14 +1,8 @@
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-}
+import type { components } from "../../../generated/shop";
+export type Schemas = components["schemas"];
+export type ApiErrorBody = Schemas["ApiError"];
 export interface ApiError extends Error {
   status: number;
   retryAfter: string | null;
-  data: {
-    detail?: string;
-    message?: string;
-    code?: string;
-    violations?: { propertyPath: string; message: string }[];
-  } | null;
+  data: ApiErrorBody | Schemas["QuoteRevision"] | null;
 }

@@ -1,14 +1,14 @@
-import type { Variant } from "./product.types";
-interface Product {
-  variants?: Variant[];
-  unit: string;
-  stock: number;
-  variantId?: number;
-  variantLabel?: string;
-  sku?: string;
-}
+import type { Product } from "./product.types";
+type OfferSource = Pick<
+  Product,
+  "unit" | "stock" | "variantId" | "variantLabel" | "sku"
+> &
+  Partial<Pick<Product, "variants">>;
 // The API orders active packs by default first, then sortOrder and id.
-export function productOffer<T extends Product>(product: T, choice?: number) {
+export function productOffer<T extends OfferSource>(
+  product: T,
+  choice?: number,
+) {
   if (!product?.variants) return product;
   const variants = product.variants.filter((v) => v.isActive !== false);
   const pack =

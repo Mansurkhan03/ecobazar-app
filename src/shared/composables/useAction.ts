@@ -16,7 +16,9 @@ export function useAction() {
       const e = requestError(cause);
       error.value = e.message;
       fields.value = Object.fromEntries(
-        (e.data?.violations || []).map((v) => [v.propertyPath, v.message]),
+        (e.data && "violations" in e.data ? (e.data.violations ?? []) : []).map(
+          (v) => [v.propertyPath, v.message],
+        ),
       );
     } finally {
       busy.value = false;

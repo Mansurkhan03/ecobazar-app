@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "api:generate": "node ../api/tools/openapi/generate.mjs app",
+    "api:check": "node ../api/tools/openapi/generate.mjs --check app",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",

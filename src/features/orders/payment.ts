@@ -1,5 +1,5 @@
-import type { OrderDetail } from "./order.types";
-export function paymentState(order: Pick<OrderDetail, "paymentStatus">) {
+import type { OrderReceipt } from "./order.types";
+export function paymentState(order: Pick<OrderReceipt, "paymentStatus">) {
   switch (order.paymentStatus) {
     case "pending":
       return "Pending payment · To‘lov kutilmoqda";
@@ -14,7 +14,7 @@ export function paymentState(order: Pick<OrderDetail, "paymentStatus">) {
   }
 }
 
-export function paymeUrl(order: OrderDetail) {
+export function paymeUrl(order: OrderReceipt) {
   if (order.payment !== "payme" || order.paymentStatus !== "pending") return "";
   const host = order.paymentTestMode
     ? "https://test.paycom.uz/"
