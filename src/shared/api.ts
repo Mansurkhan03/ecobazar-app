@@ -1,7 +1,17 @@
-export const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+export const base: string = (import.meta.env.VITE_API_URL || "").replace(
+  /\/$/,
+  "",
+);
 export const demo = !base && import.meta.env.DEV;
 
-export async function request(path, method, body, headers, token, signal) {
+export async function request(
+  path: string,
+  method: string,
+  body: unknown,
+  headers: Record<string, string>,
+  token: string,
+  signal: AbortSignal,
+) {
   if (!base) throw Error("This action requires a connected store API.");
   const response = await fetch(base + path, {
     method,
@@ -16,7 +26,7 @@ export async function request(path, method, body, headers, token, signal) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await response.json().catch(() => null);
+  const data: unknown = await response.json().catch(() => null);
   signal.throwIfAborted();
   return { response, data };
 }

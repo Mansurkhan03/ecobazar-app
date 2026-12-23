@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { api, state } from "../../api";
 import { withCart, clearCart } from "../cart/cart";
 import { sync } from "../../sync";
@@ -7,9 +7,9 @@ import AuthForm from "./AuthForm.vue";
 
 const router = useRouter();
 const route = useRoute();
-async function submit(email, password) {
+async function submit(email: string, password: string) {
   const { token } = await withCart(() =>
-    api("/auth/login", "POST", {
+    api<{ token: string }>("/auth/login", "POST", {
       email,
       password,
     }),

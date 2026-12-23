@@ -1,18 +1,20 @@
+import { requestError } from "../../shared/requestError";
+import type { OrderDetail } from "./order.types";
 import { ref, watch } from "vue";
 import { getOrder } from "./api";
 import { nextCheck, retryDelay } from "./trackingPolicy";
 
-export function useOrderTracking(source) {
-  const data = ref(),
+export function useOrderTracking(source: () => string | number) {
+  const data = ref<OrderDetail>(),
     busy = ref(false),
     error = ref(""),
     retrying = ref(false);
-  let refresh;
+  let refresh: () => Promise<void>;
   watch(
     source,
     (id, _, onCleanup) => {
       const controller = new AbortController();
-      let timer,
+      let timer: ReturnType<typeof setTimeout> | undefined,
         failures = 0,
         queued = false;
       data.value = undefined;
@@ -31,7 +33,7 @@ export function useOrderTracking(source) {
         busy.value = true;
         error.value = "";
         retrying.value = false;
-        let delay = null;
+        let delay: number | null = null;
         try {
           const signal = AbortSignal.any([
             controller.signal,
@@ -44,11 +46,12 @@ export function useOrderTracking(source) {
           data.value = order;
           failures = 0;
           delay = nextCheck(order);
-        } catch (e) {
+        } catch (cause) {
+          const e = requestError(cause);
           if (controller.signal.aborted) return;
           delay = retryDelay(e, failures++);
           retrying.value = delay !== null;
-          if ([401, 403, 404].includes(e.status)) data.value = undefined;
+          if ([401, 403, 404].includes(e.status ?? 0)) data.value = undefined;
           error.value = e.message;
         } finally {
           if (!controller.signal.aborted) {

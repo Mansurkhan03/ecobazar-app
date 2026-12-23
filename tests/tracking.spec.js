@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import {
   nextCheck,
   retryDelay,
-} from "../src/features/orders/trackingPolicy.js";
+} from "../src/features/orders/trackingPolicy.ts";
 const site = "http://127.0.0.1:5185";
 async function track(page, responses) {
   await page.clock.install();

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useAction } from "../../shared/composables/useAction";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
@@ -6,13 +6,15 @@ import PagePanel from "../../shared/ui/PagePanel.vue";
 
 const { busy, error, fields, run } = useAction();
 const route = useRoute();
-const props = defineProps({ submit: Function });
+const props = defineProps<{
+  submit: (email: string, password: string) => Promise<void | string>;
+}>();
 const email = ref(""),
   password = ref(""),
   message = ref("");
 function authenticate() {
   return run(async () => {
-    message.value = await props.submit(email.value, password.value);
+    message.value = (await props.submit(email.value, password.value)) ?? "";
   });
 }
 </script>

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import "../../commerce.css";
 import { state } from "../../api";
 import CartItem from "./CartItem.vue";

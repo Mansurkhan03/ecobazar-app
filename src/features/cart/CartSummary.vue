@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { cartCurrency } from "./cartCurrency";
 import { money } from "../../shared/format/money";
 import { state } from "../../api";

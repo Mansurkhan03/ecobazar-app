@@ -1,5 +1,10 @@
-<script setup>
-defineProps({ busy: Boolean, error: String, fields: Object, message: String });
+<script setup lang="ts">
+defineProps<{
+  busy?: boolean;
+  error?: string;
+  fields?: Record<string, string>;
+  message?: string;
+}>();
 </script>
 <template>
   <section class="panel">

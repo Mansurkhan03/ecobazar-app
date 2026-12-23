@@ -1,17 +1,19 @@
+import { requestError } from "../requestError";
 import { ref } from "vue";
 
 export function useAction() {
   const busy = ref(false),
     error = ref(""),
-    fields = ref({});
-  async function run(fn) {
+    fields = ref<Record<string, string>>({});
+  async function run(fn: () => Promise<unknown>) {
     if (busy.value) return;
     busy.value = true;
     error.value = "";
     fields.value = {};
     try {
       await fn();
-    } catch (e) {
+    } catch (cause) {
+      const e = requestError(cause);
       error.value = e.message;
       fields.value = Object.fromEntries(
         (e.data?.violations || []).map((v) => [v.propertyPath, v.message]),

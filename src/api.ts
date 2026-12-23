@@ -1,17 +1,20 @@
 import type { ApiError } from "./shared/api/types";
 import { reactive } from "vue";
 import { base, demo, request } from "./shared/api";
-function saved(key: string) {
+import type { CartLine } from "./features/cart/cart.types";
+import type { Product } from "./features/catalog/product.types";
+function saved<T>(key: string): T[] {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "null") || [];
+    const entries: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    return Array.isArray(entries) ? entries : [];
   } catch {
     return [];
   }
 }
 export const state = reactive({
   token: sessionStorage.getItem("access") || "",
-  cart: demo ? saved("demo-cart") : [],
-  wishlist: demo ? saved("demo-wishlist") : [],
+  cart: demo ? saved<CartLine>("demo-cart") : [],
+  wishlist: demo ? saved<Product>("demo-wishlist") : [],
   notice: "",
   wishlistBusy: false,
   cartPending: 0,
@@ -80,16 +83,20 @@ export async function api<T = unknown>(
     signal ? AbortSignal.any([sessionSignal(), signal]) : sessionSignal(),
   );
   if (response.status === 401 && token === state.token && token) clearSession();
-  if (!response.ok)
+  if (!response.ok) {
+    const failure = data as ApiError["data"];
     throw Object.assign(
       Error(
-        data?.detail || data?.message || "Request failed. Please try again.",
+        failure?.detail ||
+          failure?.message ||
+          "Request failed. Please try again.",
       ),
       {
-        data,
+        data: failure,
         status: response.status,
         retryAfter: response.headers.get("Retry-After"),
       },
     ) satisfies ApiError;
-  return data;
+  }
+  return data as T;
 }

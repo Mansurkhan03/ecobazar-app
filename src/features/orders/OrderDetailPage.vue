@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useOrderTracking } from "./useOrderTracking";
 import { useRoute } from "vue-router";
 
@@ -8,8 +8,8 @@ import PagePanel from "../../shared/ui/PagePanel.vue";
 import OrderService from "./OrderService.vue";
 
 const route = useRoute();
-const { data, busy, error, retrying, refresh } = useOrderTracking(
-  () => route.params.id,
+const { data, busy, error, retrying, refresh } = useOrderTracking(() =>
+  String(route.params.id),
 );
 const stages = ["placed", "packing", "shipped", "delivered"];
 </script>
@@ -70,11 +70,7 @@ const stages = ["placed", "packing", "shipped", "delivered"];
         {{ money(data.deliveryFee, data.currency) }}
       </p>
       <b>Total {{ money(data.total, data.currency) }}</b>
-      <OrderService
-        :key="route.params.id"
-        :order="data"
-        @refresh="refresh"
-      /></div
+      <OrderService :key="data.id" :order="data" @refresh="refresh" /></div
   ></PagePanel>
 </template>
 <style scoped>

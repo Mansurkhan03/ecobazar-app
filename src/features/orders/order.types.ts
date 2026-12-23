@@ -36,8 +36,22 @@ export interface OrderDetail extends OrderBase {
     sku: string;
     amount: number;
     variantId: number;
-    orderItem: number;
+    orderItem?: number;
+    returnableQuantity: number;
   })[];
+  returns?: {
+    id: number;
+    status: string;
+    items: (OrderLine & { orderItem: number; reason: string })[];
+  }[];
+  refunds?: {
+    id: number;
+    status: string;
+    amount: number;
+    currency: string;
+    reason: string;
+    returnId: number | null;
+  }[];
   paymentUrl?: string | null;
   paymentTestMode?: boolean;
 }

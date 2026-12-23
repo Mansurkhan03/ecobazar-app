@@ -1,12 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { api } from "../../api";
 import { money } from "../../shared/format/money";
 
-const props = defineProps({ order: { type: Object, required: true } });
-const emit = defineEmits(["refresh"]);
+import type { OrderDetail } from "./order.types";
+import { requestError } from "../../shared/requestError";
+type ReturnDraft = OrderDetail["items"][number] & {
+  selected: boolean;
+  requested: number | "";
+  reason: string;
+};
+const props = defineProps<{ order: OrderDetail }>();
+const emit = defineEmits<{ refresh: [] }>();
 const notes = ref(""),
-  lines = ref([]),
+  lines = ref<ReturnDraft[]>([]),
   open = ref(false),
   isSubmitting = ref(false),
   retry = ref(false),
@@ -24,7 +31,7 @@ const items = computed(() =>
     reason: i.reason.trim(),
   })),
 );
-let requestKey;
+let requestKey: string | undefined;
 function prepareAttempt() {
   requestKey = crypto.randomUUID();
   retry.value = false;
@@ -62,6 +69,7 @@ function close() {
 async function submit() {
   if (
     !open.value ||
+    !requestKey ||
     conflict.value ||
     isSubmitting.value ||
     !selected.value.length
@@ -70,7 +78,7 @@ async function submit() {
   isSubmitting.value = true;
   error.value = "";
   try {
-    const result = await api(
+    const result = await api<{ id: number }>(
       "/orders/" + props.order.id + "/returns",
       "POST",
       { items: items.value, customerNotes: notes.value.trim() || undefined },
@@ -80,7 +88,8 @@ async function submit() {
     sent.value = true;
     close();
     emit("refresh");
-  } catch (e) {
+  } catch (cause) {
+    const e = requestError(cause);
     if (e.status === 409) {
       conflict.value = e.message;
       emit("refresh");

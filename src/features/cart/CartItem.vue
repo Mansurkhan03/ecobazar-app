@@ -1,11 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { money } from "../../shared/format/money";
 import { adjustCart, setQuantity } from "./cart";
 
-defineProps({ line: Object });
-function editQuantity(line, input) {
+import type { CartLine } from "./cart.types";
+defineProps<{ line: CartLine }>();
+function editQuantity(line: CartLine, input: EventTarget | null) {
+  if (!(input instanceof HTMLInputElement)) return;
   const value = input.valueAsNumber;
-  input.value = line.quantity;
+  input.value = String(line.quantity);
   setQuantity(line.product, value > 0 ? value : NaN);
 }
 </script>

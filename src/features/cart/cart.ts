@@ -1,11 +1,14 @@
+import type { CartEdit, CartResponse, CartLine } from "./cart.types";
+import type { Product } from "../catalog/product.types";
+import { requestError } from "../../shared/requestError";
 import { watch } from "vue";
 import { state, api, sessionSignal } from "../../api";
 import { base, demo } from "../../shared/api";
-const queuedReplacements = new Set();
+const queuedReplacements = new Set<CartEdit>();
 const staleCart =
   "Your cart changed elsewhere. Review the updated quantities before trying again.";
-let cartQueue = Promise.resolve();
-let cartLoadPromise;
+let cartQueue: Promise<unknown> = Promise.resolve();
+let cartLoadPromise: Promise<void> | undefined;
 let cartVersion = 0;
 
 watch(
@@ -26,7 +29,7 @@ export function clearCart(ready = true) {
   state.cartError = "";
 }
 
-export function withCart(action) {
+export function withCart<T>(action: () => Promise<T>) {
   const token = state.token;
   const signal = sessionSignal();
   const next = cartQueue.then(() => {
@@ -39,7 +42,7 @@ export function withCart(action) {
   return next;
 }
 
-function acceptCart(cart, version) {
+function acceptCart(cart: CartResponse, version: number) {
   if (version !== cartVersion) return false;
   if (!Array.isArray(cart?.items)) throw Error("Missing cart confirmation.");
   for (const line of cart.items) {
@@ -53,7 +56,7 @@ function acceptCart(cart, version) {
 async function readCart() {
   const version = cartVersion;
   try {
-    return acceptCart(await api("/cart"), version);
+    return acceptCart(await api<CartResponse>("/cart"), version);
   } catch {
     if (version === cartVersion) {
       state.cartReady = false;
@@ -78,29 +81,33 @@ export function loadCart() {
   return load;
 }
 
-function sameVariant(a, b) {
+function sameVariant(a: Product, b: Product) {
   return a.id === b.id && a.variantId === b.variantId;
 }
 
-function findLine(product) {
+function findLine(product: Product) {
   return state.cart.find((line) => sameVariant(line.product, product));
 }
 
-function advanceReplacements(product, before, after) {
+function advanceReplacements(product: Product, before: number, after: number) {
   for (const edit of queuedReplacements) {
     if (sameVariant(edit.product, product) && edit.expectedQuantity === before)
       edit.expectedQuantity = after;
   }
 }
 
-function saveDemoCart(product, line, quantity) {
+function saveDemoCart(
+  product: Product,
+  line: CartLine | undefined,
+  quantity: number,
+) {
   const items = state.cart.filter((item) => item !== line);
   if (quantity) items.push({ product, quantity });
   localStorage.setItem("demo-cart", JSON.stringify(items));
   state.cart = items;
 }
 
-function cartFailure(error) {
+function cartFailure(error: ReturnType<typeof requestError>) {
   if (error.status === 409) return staleCart;
   if (error.status === 422 || error instanceof RangeError)
     return "That quantity is unavailable. Check the current stock.";
@@ -108,7 +115,7 @@ function cartFailure(error) {
   return "Cart update unconfirmed. We refreshed the cart. Check the quantity before trying again.";
 }
 
-async function writeCart(edit) {
+async function writeCart(edit: CartEdit) {
   const { product, change, relative } = edit;
   if (!state.cartReady) {
     if (!(await readCart())) return;
@@ -133,7 +140,7 @@ async function writeCart(edit) {
       if (demo) {
         saveDemoCart(product, line, quantity);
       } else {
-        const cart = await api(
+        const cart = await api<CartResponse>(
           "/cart/items/" + encodeURIComponent(product.id),
           "PUT",
           {
@@ -146,7 +153,8 @@ async function writeCart(edit) {
       }
       advanceReplacements(product, expectedQuantity, quantity);
       return true;
-    } catch (error) {
+    } catch (cause) {
+      const error = requestError(cause);
       if (version !== cartVersion) {
         if (error.status === 401)
           state.cartError =
@@ -161,8 +169,8 @@ async function writeCart(edit) {
   }
 }
 
-function queueChange(product, change, relative) {
-  const edit = { product, change, relative };
+function queueChange(product: Product, change: number, relative: boolean) {
+  const edit: CartEdit = { product, change, relative };
   if (!relative) {
     edit.expectedQuantity = findLine(product)?.quantity ?? 0;
     queuedReplacements.add(edit);
@@ -173,7 +181,8 @@ function queueChange(product, change, relative) {
     const saved = await writeCart(edit);
     if (saved && first) state.cartError = "";
   })
-    .catch((error) => {
+    .catch((cause: unknown) => {
+      const error = requestError(cause);
       if (error.name !== "AbortError") state.cartError = error.message;
     })
     .finally(() => {
@@ -182,6 +191,7 @@ function queueChange(product, change, relative) {
     });
 }
 
-export const adjustCart = (product, delta) => queueChange(product, delta, true);
-export const setQuantity = (product, quantity) =>
+export const adjustCart = (product: Product, delta: number) =>
+  queueChange(product, delta, true);
+export const setQuantity = (product: Product, quantity: number) =>
   queueChange(product, quantity, false);

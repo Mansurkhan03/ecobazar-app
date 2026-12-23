@@ -1,4 +1,6 @@
-export function nextCheck(order) {
+import type { OrderDetail } from "./order.types";
+import type { ApiError } from "../../shared/api/types";
+export function nextCheck(order: OrderDetail): number | null {
   if (order.paymentStatus === "pending") return 5000;
   if (["placed", "packing", "shipped"].includes(order.status)) return 30000;
   if (
@@ -11,7 +13,10 @@ export function nextCheck(order) {
   return null;
 }
 
-export function retryDelay(error, failures) {
+export function retryDelay(
+  error: Partial<Pick<ApiError, "status" | "retryAfter">>,
+  failures: number,
+): number | null {
   const { status, retryAfter } = error;
   if (status && status !== 408 && status !== 429 && status < 500) return null;
   const delay = [5000, 10000, 20000, 30000][failures] ?? 60000;
