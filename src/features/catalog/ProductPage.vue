@@ -1,4 +1,5 @@
 <script setup>
+import "./product.css";
 import { useRoute } from "vue-router";
 import { useResource } from "../../shared/composables/useResource";
 import { computed, ref, watch } from "vue";

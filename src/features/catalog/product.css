@@ -1,0 +1,16 @@
+.product {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+}
+.product img {
+  width: 100%;
+}
+.product {
+  margin-block: var(--space-xl);
+}
+@media (max-width: 760px) {
+  .product {
+    grid-template-columns: 1fr;
+  }
+}

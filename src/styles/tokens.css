@@ -1,0 +1,21 @@
+:root {
+  font:
+    16px/1.55 Poppins,
+    Arial,
+    sans-serif;
+  color: #1a1a1a;
+  background: white;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-unit: 1rem;
+  --space-xl: 2rem;
+  --radius: 8px;
+  --weight-strong: 600;
+  --text-sm: 14px;
+  --border: #e5e5e5;
+  --surface-tint: #edf2ee;
+  --green: #00b207;
+  --gutter: max(5vw, calc((100vw - 1320px) / 2));
+}

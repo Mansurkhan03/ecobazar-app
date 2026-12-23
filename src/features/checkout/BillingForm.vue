@@ -1,6 +1,9 @@
 <script setup>
+import FormField from "../../shared/ui/FormField.vue";
+import UiInput from "../../shared/ui/UiInput.vue";
+import UiButton from "../../shared/ui/UiButton.vue";
 import DeliveryZoneSelector from "./DeliveryZoneSelector.vue";
-defineProps({ busy: Boolean });
+defineProps({ busy: Boolean, addressError: String });
 const zone = defineModel("zone");
 const billing = defineModel("billing"),
   address = defineModel("address");
@@ -26,14 +29,19 @@ defineEmits(["check", "edit"]);
           :disabled="busy"
           v-model="billing[key]"
           :placeholder="placeholder" /></label
-      ><label class="wide"
-        >Street address<input
+      ><FormField
+        class="wide"
+        label="Street address"
+        :error="addressError"
+        v-slot="{ control }"
+        ><UiInput
+          v-bind="control"
           aria-label="Delivery address"
           autocomplete="street-address"
           :disabled="busy"
           required
           v-model="address"
-          placeholder="Street address" /></label
+          placeholder="Street address" /></FormField
       ><label
         v-for="[key, label] in [
           ['country', 'Country / Region'],
@@ -45,6 +53,6 @@ defineEmits(["check", "edit"]);
       /></label>
       <DeliveryZoneSelector v-model="zone" :busy="busy" />
     </div>
-    <button :disabled="busy">Check delivery options</button>
+    <UiButton type="submit" :loading="busy">Check delivery options</UiButton>
   </form>
 </template>

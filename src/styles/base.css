@@ -1,0 +1,147 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header,
+main,
+footer {
+  padding: 1.3rem var(--gutter);
+}
+header,
+footer,
+nav,
+.row,
+.heading,
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+}
+header {
+  background: white;
+  border: 0;
+  justify-content: space-between;
+}
+.brand,
+footer strong {
+  font: bold 2rem Georgia;
+  color: var(--green);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+button,
+.cta {
+  border: 0;
+  border-radius: 2rem;
+  background: var(--green);
+  color: white;
+  padding: 0.65rem 1.1rem;
+  font: inherit;
+  cursor: pointer;
+  display: inline-block;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 0.65rem;
+  border: 1px solid #b9c9b9;
+  border-radius: 0.5rem;
+  max-width: 100%;
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+.skip:focus {
+  left: 1rem;
+  background: white;
+}
+.heading,
+.row {
+  justify-content: space-between;
+}
+.heading {
+  margin: var(--space-xl) 0 var(--space-unit);
+}
+small {
+  font-size: 0.76rem;
+  letter-spacing: 0.09em;
+}
+.card,
+.panel,
+.product {
+  background: white;
+  border: 1px solid #dde5d9;
+  border-radius: 1rem;
+  padding: 1.2rem;
+}
+.card h3,
+h2 {
+  margin: 0.3rem 0 0.75rem;
+}
+.panel {
+  max-width: 720px;
+  margin: var(--space-xl) auto;
+}
+.panel h1,
+.heading h2,
+.product h1 {
+  font: normal 2.5rem Georgia;
+}
+.panel h1 {
+  text-transform: capitalize;
+}
+.panel form,
+.product form,
+label {
+  display: grid;
+  gap: 0.45rem;
+}
+.panel form,
+.product form {
+  margin-bottom: 1.3rem;
+}
+.panel form {
+  justify-items: start;
+}
+.panel label {
+  width: 100%;
+}
+.copy {
+  white-space: pre-line;
+}
+.notice {
+  background: #e5edd8;
+  padding: var(--space-unit);
+}
+.notice button {
+  margin-left: var(--space-unit);
+}
+main {
+  min-height: 78vh;
+}
+footer {
+  flex-wrap: wrap;
+  text-transform: capitalize;
+}
+footer strong {
+  color: white;
+  margin-right: auto;
+}
+:focus-visible {
+  outline: 3px solid #ad6810;
+  outline-offset: 3px;
+}

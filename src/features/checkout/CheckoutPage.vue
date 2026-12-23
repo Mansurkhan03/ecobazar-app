@@ -1,7 +1,8 @@
 <script setup>
 import "../../commerce.css";
+import "./checkout.css";
 import { useAction } from "../../shared/composables/useAction";
-import { onMounted, watch } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { useQuote } from "./useQuote";
 import { useOrderAttempt } from "./useOrderAttempt";
 import PagePanel from "../../shared/ui/PagePanel.vue";
@@ -12,6 +13,11 @@ import PaymentMethods from "./PaymentMethods.vue";
 import DeliveryMethods from "./DeliveryMethods.vue";
 
 const { busy, error, fields, run } = useAction();
+const otherFields = computed(() =>
+  Object.fromEntries(
+    Object.entries(fields.value).filter(([key]) => key !== "address"),
+  ),
+);
 const checkout = useQuote();
 const {
   quote,
@@ -43,10 +49,11 @@ watch(zone, () => {
     :busy="busy"
     :error="error"
     class="checkout-page"
-    :fields="fields"
+    :fields="otherFields"
     :message="message"
     ><div class="order-layout">
       <BillingForm
+        :address-error="fields.address"
         v-model:address="address"
         v-model:zone="zone"
         v-model:billing="billing"

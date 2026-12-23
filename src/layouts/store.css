@@ -1,0 +1,221 @@
+main {
+  padding-top: 0;
+}
+.brand,
+footer .brand {
+  font:
+    500 clamp(26px, 2.2vw, 38px)/1.2 Poppins,
+    sans-serif;
+  letter-spacing: -1.5px;
+  color: #002603;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.brand img {
+  width: 32px;
+}
+.utility,
+.market-nav {
+  display: flex;
+  align-items: center;
+  padding: 10px var(--gutter);
+  gap: 1.5rem;
+}
+.utility {
+  justify-content: space-between;
+  background: #333;
+  color: #ccc;
+  font-size: 12px;
+}
+.utility span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.utility img {
+  width: 15px;
+}
+.market-nav {
+  padding-block: 0;
+  background: #f2f2f2;
+  color: #555;
+  font-size: var(--text-sm);
+}
+.market-nav a {
+  padding-block: 15px;
+}
+.market-nav a:first-child {
+  background: var(--green);
+  color: white;
+  padding-inline: 1.25rem;
+}
+.market-nav .router-link-exact-active {
+  color: #248028;
+}
+
+.search {
+  gap: 0;
+  width: min(42%, 500px);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 6px 0 0 6px;
+  padding-left: 40px;
+  background: url(/shopery/11866.svg) 13px center/18px no-repeat;
+}
+.search button {
+  border-radius: 0 6px 6px 0;
+}
+.cart-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-left: 18px;
+  border-left: 1px solid #ddd;
+}
+.cart-link span {
+  font-size: 11px;
+  color: #555;
+}
+.cart-link b {
+  display: block;
+  font-size: var(--text-sm);
+  color: #222;
+}
+header nav img {
+  vertical-align: middle;
+  width: 29px;
+}
+.cta {
+  font-weight: var(--weight-strong);
+  padding: 0.85rem 2.2rem;
+}
+.cta img {
+  margin-left: 0.5rem;
+}
+.panel {
+  box-shadow: 0 0 42px #0000000d;
+  border-color: var(--border);
+}
+.panel:has(input[type="password"]) {
+  max-width: 520px;
+  margin: 6vw auto;
+}
+.panel:has(input[type="password"]) h1 {
+  text-align: center;
+}
+.panel form {
+  justify-items: stretch;
+}
+footer {
+  background: #002603;
+  color: #b4ccb4;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-block: 4rem;
+  gap: var(--space-xl);
+}
+footer section > a {
+  display: block;
+}
+footer .brand,
+footer h3 {
+  color: white;
+}
+.insta {
+  display: grid;
+  grid-template-columns: repeat(4, 48px);
+  gap: 6px;
+}
+.insta img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.crumb {
+  padding: clamp(24px, 2.5vw, 48px) var(--gutter);
+  background-color: #223825;
+  background-repeat: no-repeat;
+  color: white;
+  text-transform: capitalize;
+}
+.crumb span:last-child {
+  color: #8fe394;
+}
+.panel:has(input[type="password"]) nav {
+  justify-content: center;
+  font-size: 0.9rem;
+}
+.crumb {
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3)),
+    url(/shopery/c418f.png);
+  background-size: cover;
+  background-position: center;
+}
+.account-link {
+  color: #267329;
+  font-weight: var(--weight-strong);
+}
+.account-link:hover {
+  text-decoration: underline;
+}
+.summary-box .saving,
+.panel .saving {
+  color: #137434;
+  font-weight: var(--weight-strong);
+}
+@media (max-width: 760px) {
+  header {
+    flex-wrap: wrap;
+  }
+  .search {
+    order: 3;
+    width: 100%;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+  }
+  nav {
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+  }
+  .card {
+    padding: 0.65rem;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  .utility span:first-child {
+    display: none;
+  }
+  .utility {
+    justify-content: flex-end;
+  }
+  .market-nav {
+    gap: var(--space-unit);
+    overflow: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .introduction {
+    padding-top: 4rem;
+  }
+  .search {
+    width: 100%;
+  }
+  .insta {
+    grid-template-columns: repeat(4, 38px);
+  }
+  .insta img {
+    width: 38px;
+    height: 38px;
+  }
+}

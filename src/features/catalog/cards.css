@@ -1,0 +1,90 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+.card {
+  position: relative;
+}
+.card img {
+  width: 100%;
+
+  border-radius: 0.5rem;
+}
+.heart {
+  position: absolute;
+  right: 1.6rem;
+  top: 1.6rem;
+  background: white;
+  color: var(--green);
+}
+.heart[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.introduction {
+  background: var(--surface-tint);
+  box-shadow: 0 0 0 100vmax var(--surface-tint);
+  clip-path: inset(0 -100vmax);
+  padding: 7rem 0 4rem;
+}
+.introduction .heading,
+.featured h2 {
+  justify-content: center;
+  text-align: center;
+}
+.introduction .heading > a {
+  display: none;
+}
+.heading h2,
+.featured h2,
+.panel h1,
+.product h1,
+.bestdeal h2 {
+  font:
+    600 clamp(28px, 2.4vw, 40px)/1.2 Poppins,
+    sans-serif;
+}
+.category-tabs {
+  justify-content: center;
+  margin: var(--space-unit) 0 var(--space-xl);
+}
+.category-tabs a {
+  padding: 0.3rem 0.8rem;
+}
+.category-tabs .router-link-exact-active {
+  color: #008a08;
+  border-bottom: 2px solid;
+}
+.card {
+  border: 1px solid #dae5da;
+  border-radius: 0;
+}
+.card img {
+  height: auto;
+  aspect-ratio: 1.3;
+  object-fit: contain;
+}
+.card h3 {
+  font-size: 16px;
+  font-weight: 400;
+  margin: 4px 0;
+  color: #2b572e;
+}
+.card:hover {
+  border-color: #2c742f;
+  box-shadow: 0 0 12px #20b52632;
+}
+.row button {
+  background: var(--surface-tint);
+  color: #245528;
+}
+.heart {
+  border: 1px solid #dae5da;
+}
+.featured {
+  margin: 5vw auto;
+}
+.featured h2 {
+  margin-bottom: var(--space-xl);
+}
