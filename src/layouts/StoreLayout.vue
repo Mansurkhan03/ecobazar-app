@@ -16,30 +16,31 @@ onMounted(() =>
 );
 </script>
 <template>
-  <a class="skip" href="#main" @click.prevent="$refs.main.focus()"
-    >Skip to content</a
-  >
+  <a class="skip" href="#main" @click.prevent="$refs.main.focus()">{{
+    $tr("Skip to content")
+  }}</a>
   <p v-if="store.error" class="notice">
-    Store settings unavailable.
+    {{ $tr("Store settings unavailable.") }}
     <button :disabled="store.loading" @click="loadSettings">
-      Retry settings
+      {{ $tr("Retry settings") }}
     </button>
   </p>
   <StoreHeader /><Breadcrumb />
   <main id="main" ref="main" tabindex="-1">
     <p v-if="state.cartError" role="alert" class="notice">
-      {{ state.cartError }}
+      {{ $tr(state.cartError) }}
       <button
         v-if="!state.cartReady"
         :disabled="!!state.cartPending"
         @click="loadCart"
       >
-        Retry sync
+        {{ $tr("Retry sync") }}
       </button>
-      <button v-else @click="state.cartError = ''">Dismiss</button>
+      <button v-else @click="state.cartError = ''">{{ $tr("Dismiss") }}</button>
     </p>
     <p v-if="state.notice" role="status" class="notice">
-      {{ state.notice }} <button @click="state.notice = ''">Dismiss</button>
+      {{ $tr(state.notice) }}
+      <button @click="state.notice = ''">{{ $tr("Dismiss") }}</button>
     </p>
     <slot />
   </main>

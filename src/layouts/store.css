@@ -29,6 +29,7 @@ footer .brand {
   font-size: 12px;
 }
 .utility span {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 0.4rem;

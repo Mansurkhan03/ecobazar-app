@@ -1,3 +1,4 @@
+import { locale, tr } from "../i18n";
 import { store } from "../../features/settings/useStoreSettings";
 import { watch } from "vue";
 
@@ -10,14 +11,12 @@ function absolute(path) {
 }
 
 let current;
-watch(
-  () => store.storeName,
-  () => {
-    if (current) render(...current);
-  },
-);
-function render(title, summary, url, product) {
-  current = [title, summary, url, product];
+watch([() => store.storeName, locale], () => {
+  if (current) render(...current);
+});
+function render(title, summary, url, product, localize = false) {
+  current = [title, summary, url, product, localize];
+  if (localize) title = tr(title);
   summary = typeof summary === "function" ? summary() : summary;
   document.title = title + " — " + store.storeName;
   description.content = summary;
@@ -101,6 +100,8 @@ export function setRouteMeta(route) {
       ? () => "Shop " + category + " at " + store.storeName + "."
       : fallback,
     absolute(canonical),
+    undefined,
+    !category,
   );
   document.querySelector('meta[name="robots"]').content = route.meta.indexable
     ? "index,follow"

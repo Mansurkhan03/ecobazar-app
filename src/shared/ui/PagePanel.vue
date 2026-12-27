@@ -8,10 +8,12 @@ defineProps<{
 </script>
 <template>
   <section class="panel">
-    <p role="alert" v-if="error">{{ error }}</p>
-    <p v-for="(msg, key) in fields" role="alert">{{ key }} · {{ msg }}</p>
-    <p role="status" v-if="message">{{ message }}</p>
+    <p role="alert" v-if="error">{{ $tr(error) }}</p>
+    <p v-for="(msg, key) in fields" role="alert">
+      {{ $tr(key) }} · {{ $tr(msg) }}
+    </p>
+    <p role="status" v-if="message">{{ $tr(message) }}</p>
     <slot />
-    <p v-if="busy" role="status">Loading…</p>
+    <p v-if="busy" role="status">{{ $tr("Loading…") }}</p>
   </section>
 </template>

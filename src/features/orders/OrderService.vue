@@ -109,34 +109,34 @@ async function submit() {
     v-if="order.shippedAt || order.carrier || order.trackingNumber || tracking"
     class="shipment"
   >
-    <h3>Shipment · Yetkazib berish</h3>
+    <h3>{{ $tr("Shipment") }}</h3>
     <p v-if="order.shippedAt">
-      Shipped {{ new Date(order.shippedAt * 1000).toLocaleDateString() }}
+      {{ $tr("Shipped") }} {{ $date(order.shippedAt * 1000, false) }}
     </p>
     <p v-if="order.carrier">{{ order.carrier }}</p>
     <p v-if="order.trackingNumber">
-      Tracking number · <strong>{{ order.trackingNumber }}</strong>
+      {{ $tr("Tracking number ·") }} <strong>{{ order.trackingNumber }}</strong>
     </p>
     <a
       v-if="tracking"
       :href="tracking"
       target="_blank"
       rel="noopener noreferrer"
-      >Track shipment ↗</a
+      >{{ $tr("Track shipment ↗") }}</a
     >
   </section>
   <section v-if="order.status === 'delivered'" class="returns">
-    <h3>Returns &amp; refunds</h3>
-    <p v-if="sent" role="status">Return request submitted.</p>
+    <h3>{{ $tr("Returns & refunds") }}</h3>
+    <p v-if="sent" role="status">{{ $tr("Return request submitted.") }}</p>
     <button v-if="available.length && !open" @click="start">
-      Return request · Qaytarish so‘rovi
+      {{ $tr("Return request") }}
     </button>
     <template v-if="conflict">
-      <p role="alert">{{ conflict }}</p>
-      <button type="button" @click="close">Dismiss</button>
+      <p role="alert">{{ $tr(conflict) }}</p>
+      <button type="button" @click="close">{{ $tr("Dismiss") }}</button>
     </template>
     <form v-else-if="open" @submit.prevent="submit">
-      <p>Select items to return</p>
+      <p>{{ $tr("Select items to return") }}</p>
       <fieldset
         v-for="item in lines"
         :key="item.orderItem ?? item.id"
@@ -144,14 +144,13 @@ async function submit() {
       >
         <label class="select-item"
           ><input type="checkbox" v-model="item.selected" />{{ item.name }}
-          {{ item.variantLabel }} ({{
-            item.returnableQuantity
-          }}
-          available)</label
+          {{ item.variantLabel }} ({{ $num(item.returnableQuantity) }}
+          {{ $tr("available)") }}</label
         >
         <template v-if="item.selected">
           <label
-            >Quantity<input
+            >{{ $tr("Quantity")
+            }}<input
               type="number"
               required
               min="1"
@@ -159,40 +158,46 @@ async function submit() {
               v-model.number="item.requested"
           /></label>
           <label
-            >Reason<input required maxlength="1000" v-model="item.reason"
+            >{{ $tr("Reason")
+            }}<input required maxlength="1000" v-model="item.reason"
           /></label>
         </template>
       </fieldset>
       <label
-        >Additional notes<textarea
+        >{{ $tr("Additional notes")
+        }}<textarea
           :disabled="isSubmitting || retry"
           v-model="notes"
           maxlength="2000"
         />
       </label>
-      <p role="alert" v-if="error">{{ error }}</p>
+      <p role="alert" v-if="error">{{ $tr(error) }}</p>
       <button :disabled="!selected.length || isSubmitting">
-        {{ retry ? "Retry return" : "Submit return" }}
+        {{ $tr(retry ? "Retry return" : "Submit return") }}
       </button>
       <button type="button" :disabled="isSubmitting" @click="close">
-        Cancel
+        {{ $tr("Cancel") }}
       </button>
     </form>
     <article v-for="entry in order.returns" :key="entry.id">
-      <strong>Return #{{ entry.id }} · {{ entry.status }}</strong>
+      <strong
+        >{{ $tr("Return #") }}{{ entry.id }} · {{ $tr(entry.status) }}</strong
+      >
       <p v-for="line in entry.items" :key="line.orderItem">
-        {{ line.quantity }} × {{ line.name }} {{ line.variantLabel }} ·
+        {{ $num(line.quantity) }} × {{ line.name }} {{ line.variantLabel }} ·
         {{ line.reason }}
       </p>
     </article>
     <article v-for="refund in order.refunds" :key="refund.id">
       <strong
-        >Refund · {{ refund.status }} ·
+        >{{ $tr("Refund ·") }} {{ $tr(refund.status) }} ·
         {{ money(refund.amount, refund.currency) }}</strong
       >
       <p>
         {{ refund.reason }}
-        <span v-if="refund.returnId"> · Return #{{ refund.returnId }}</span>
+        <span v-if="refund.returnId">
+          {{ $tr("· Return #") }}{{ refund.returnId }}</span
+        >
       </p>
     </article>
     <button
@@ -201,7 +206,7 @@ async function submit() {
       :disabled="isSubmitting"
       @click="emit('refresh')"
     >
-      Refresh status
+      {{ $tr("Refresh status") }}
     </button>
   </section>
 </template>

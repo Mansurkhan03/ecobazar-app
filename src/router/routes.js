@@ -69,7 +69,7 @@ export const routes = [
     name: "orderHistory",
     path: "/account/orders",
     component: () => import("../features/orders/OrderHistoryPage.vue"),
-    meta: { title: "Buyurtmalarim", requiresAuth: true },
+    meta: { title: "My orders", requiresAuth: true },
   },
   {
     name: "order",

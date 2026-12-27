@@ -32,10 +32,10 @@ onMounted(() => run(loadAccount));
 </script>
 <template>
   <PagePanel :busy="busy" :error="error" :fields="fields"
-    ><h1>Your account</h1>
-    <RouterLink class="account-link" to="/account/orders"
-      >Buyurtmalarim →</RouterLink
-    >
+    ><h1>{{ $tr("Your account") }}</h1>
+    <RouterLink class="account-link" to="/account/orders">{{
+      $tr("My orders →")
+    }}</RouterLink>
     <template v-if="data"
       ><form
         @submit.prevent="
@@ -45,10 +45,10 @@ onMounted(() => run(loadAccount));
           })
         "
       >
-        <label>Name<input required v-model="name" /></label
-        ><button :disabled="busy">Save profile</button>
+        <label>{{ $tr("Name") }}<input required v-model="name" /></label
+        ><button :disabled="busy">{{ $tr("Save profile") }}</button>
       </form>
-      <h2>Addresses</h2>
+      <h2>{{ $tr("Addresses") }}</h2>
       <p v-for="a in data.addresses">
         {{ a.address }}
         <button
@@ -58,7 +58,7 @@ onMounted(() => run(loadAccount));
             zone = a.deliveryZoneId ?? '';
           "
         >
-          Edit
+          {{ $tr("Edit") }}
         </button>
         <button
           @click="
@@ -68,14 +68,14 @@ onMounted(() => run(loadAccount));
             })
           "
         >
-          Remove
+          {{ $tr("Remove") }}
         </button>
       </p>
       <form @submit.prevent="run(saveAddress)">
         <DeliveryZoneSelector v-model="zone" :busy="busy" /><label
-          >Address<textarea required v-model="address" /></label
-        ><button :disabled="busy">Save address</button>
+          >{{ $tr("Address") }}<textarea required v-model="address" /></label
+        ><button :disabled="busy">{{ $tr("Save address") }}</button>
       </form> </template
-    ><button @click="logout">Sign out</button></PagePanel
+    ><button @click="logout">{{ $tr("Sign out") }}</button></PagePanel
   >
 </template>

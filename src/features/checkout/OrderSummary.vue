@@ -4,7 +4,7 @@ import { money } from "../../shared/format/money";
 
 defineProps<{
   quote?: Quote | null;
-  previousTotal?: string;
+  previousTotal?: { amount: number; currency: string } | null;
   busy: boolean;
   ready: boolean;
 }>();
@@ -12,12 +12,12 @@ defineEmits(["confirm"]);
 </script>
 <template>
   <aside class="summary-box">
-    <h2>Order Summary</h2>
+    <h2>{{ $tr("Order Summary") }}</h2>
     <div v-if="previousTotal && quote" class="price-change" role="alert">
-      Ba’zi mahsulotlar narxi o‘zgardi. Iltimos, yangilangan summani tekshirib,
-      buyurtmani qayta tasdiqlang.
+      {{ $tr("Prices changed. Review the new total and confirm again.") }}
       <strong
-        >{{ previousTotal }} → {{ money(quote.total, quote.currency) }}</strong
+        >{{ money(previousTotal.amount, previousTotal.currency) }} →
+        {{ money(quote.total, quote.currency) }}</strong
       >
     </div>
     <div
@@ -30,29 +30,32 @@ defineEmits(["confirm"]);
         >{{ item.title }} {{ item.variantLabel }}
         <small
           >{{ money(item.unitPrice, quote!.currency) }} ×
-          {{ item.quantity }}</small
+          {{ $num(item.quantity) }}</small
         ></span
       >
       <b>{{ money(item.lineTotal, quote!.currency) }}</b>
     </div>
     <slot />
     <p v-if="!quote">
-      Delivery and payment options appear after checking your address.
+      {{
+        $tr("Delivery and payment options appear after checking your address.")
+      }}
     </p>
     <template v-if="quote">
       <p>
-        Subtotal <b>{{ money(quote.subtotal, quote.currency) }}</b>
+        {{ $tr("Subtotal") }} <b>{{ money(quote.subtotal, quote.currency) }}</b>
       </p>
       <p v-if="quote.promoCode || quote.discountAmount" class="saving">
-        Discount ({{ quote.promoCode }})
+        {{ $tr("Discount (") }}{{ quote.promoCode }})
         <b>{{ money(-quote.discountAmount, quote.currency) }}</b>
       </p>
       <p v-if="quote.delivery">
-        Shipping <b>{{ money(quote.shippingFee, quote.currency) }}</b>
+        {{ $tr("Shipping") }}
+        <b>{{ money(quote.shippingFee, quote.currency) }}</b>
       </p>
-      <h2>Total {{ money(quote.total, quote.currency) }}</h2>
+      <h2>{{ $tr("Total") }} {{ money(quote.total, quote.currency) }}</h2>
       <button :disabled="busy || !ready" @click="$emit('confirm')">
-        Confirm order
+        {{ $tr("Confirm order") }}
       </button></template
     >
   </aside>

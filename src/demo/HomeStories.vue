@@ -19,36 +19,40 @@ const reviews = [
 </script>
 <template>
   <section class="stories">
-    <h2>What our Clients Says</h2>
+    <h2>{{ $tr("What our Clients Says") }}</h2>
     <div class="story-grid">
       <figure v-for="[photo, name, quote] in reviews" :key="name">
         <blockquote>
           <img src="/shopery/9de3c.svg" alt="" />{{ quote }}
         </blockquote>
         <img :src="'/shopery/' + photo" alt="" />
-        <figcaption>{{ name }}<small>Customer</small></figcaption>
+        <figcaption>
+          {{ name }}<small>{{ $tr("Customer") }}</small>
+        </figcaption>
       </figure>
     </div>
     <div class="farm">
-      <small>Organic farm</small>
-      <h2>We’re the Best Organic Farm in the World</h2>
+      <small>{{ $tr("Organic farm") }}</small>
+      <h2>{{ $tr("We’re the Best Organic Farm in the World") }}</h2>
     </div>
   </section>
   <section class="news">
-    <h2>Latest News</h2>
+    <h2>{{ $tr("Latest News") }}</h2>
     <div class="story-grid">
       <article v-for="(file, i) in ['a3ddd', 'c527c', 'a505a']" :key="file">
         <img :src="'/shopery/' + file + '.png'" alt="" />
         <h3>
           {{
-            [
-              "Fresh from the orchard",
-              "A guide to seasonal produce",
-              "From the farm to your table",
-            ][i]
+            $tr(
+              [
+                "Fresh from the orchard",
+                "A guide to seasonal produce",
+                "From the farm to your table",
+              ][i],
+            )
           }}
         </h3>
-        <RouterLink to="/shop">Shop produce →</RouterLink>
+        <RouterLink to="/shop">{{ $tr("Shop produce →") }}</RouterLink>
       </article>
     </div>
   </section>

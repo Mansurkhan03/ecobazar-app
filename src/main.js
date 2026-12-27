@@ -1,3 +1,4 @@
+import { installLocale } from "./shared/i18n";
 import { createApp } from "vue";
 import { router } from "./router";
 import "@fontsource/poppins/latin-400.css";
@@ -6,4 +7,5 @@ import "@fontsource/poppins/latin-600.css";
 import App from "./App.vue";
 import "./style.css";
 
-createApp(App).use(router).mount("#app");
+const app = createApp(App);
+installLocale(app).then(() => app.use(router).mount("#app"));

@@ -7,7 +7,7 @@ import { paymentState } from "./payment";
 import PagePanel from "../../shared/ui/PagePanel.vue";
 
 const route = useRoute();
-const dates = new Intl.DateTimeFormat("uz-UZ", { dateStyle: "medium" });
+
 const { data, busy, error, reload } = useResource(
   () => route.query.page,
   (value) => {
@@ -20,13 +20,17 @@ const { data, busy, error, reload } = useResource(
 </script>
 <template>
   <PagePanel :busy="busy" :error="error">
-    <RouterLink class="account-link" to="/account">← My Account</RouterLink>
-    <h1>Buyurtmalarim</h1>
-    <button v-if="error" @click="reload">Retry</button>
+    <RouterLink class="account-link" to="/account">{{
+      $tr("← My Account")
+    }}</RouterLink>
+    <h1>{{ $tr("My orders") }}</h1>
+    <button v-if="error" @click="reload">{{ $tr("Retry") }}</button>
     <template v-if="data">
       <p v-if="!data.total">
-        No orders yet.
-        <RouterLink class="account-link" to="/shop">Browse products</RouterLink>
+        {{ $tr("No orders yet.") }}
+        <RouterLink class="account-link" to="/shop">{{
+          $tr("Browse products")
+        }}</RouterLink>
       </p>
       <article v-for="order in data.items" :key="order.id" class="order-row">
         <div>
@@ -36,46 +40,46 @@ const { data, busy, error, reload } = useResource(
             >{{ order.promoCode }} ·
             {{ money(-order.discountAmount, order.currency) }}</small
           ><small v-if="order.payment === 'payme'"
-            >Payme · {{ paymentState(order) }}</small
-          ><time :datetime="order.createdAt">{{
-            dates.format(new Date(order.createdAt))
-          }}</time>
+            >Payme · {{ $tr(paymentState(order)) }}</small
+          ><time :datetime="order.createdAt">{{ $date(order.createdAt) }}</time>
           <small
             v-for="(item, index) in order.items"
             :key="index"
             class="order-line"
           >
-            {{ item.quantity }} × {{ item.name
+            {{ $num(item.quantity) }} × {{ item.name
             }}<span v-if="item.variantLabel"> · {{ item.variantLabel }}</span>
           </small>
         </div>
-        <span class="badge" :class="order.status">{{ order.status }}</span>
+        <span class="badge" :class="order.status">{{ $tr(order.status) }}</span>
         <div>
           <strong>{{ money(order.total, order.currency) }}</strong><small
-            >{{ order.itemsCount }}
-            {{ order.itemsCount === 1 ? "item" : "items" }}</small
+            >{{ $num(order.itemsCount) }}
+            {{ $tr(order.itemsCount === 1 ? "item" : "items") }}</small
           >
         </div>
-        <RouterLink class="account-link" :to="'/orders/' + order.id"
-          >Batafsil / Kuzatish</RouterLink
-        >
+        <RouterLink class="account-link" :to="'/orders/' + order.id">{{
+          $tr("Details / Track")
+        }}</RouterLink>
       </article>
       <div class="pages" v-if="data.page > 1 || data.total > data.limit">
         <RouterLink
           v-if="data.page > 1"
           class="account-link"
           :to="{ query: { page: data.items.length ? data.page - 1 : 1 } }"
-          >{{ data.items.length ? "← Previous" : "First page" }}</RouterLink
+          >{{
+            $tr(data.items.length ? "← Previous" : "First page")
+          }}</RouterLink
         >
         <span v-if="data.items.length"
           >{{ data.page }} / {{ Math.ceil(data.total / data.limit) }}</span
         >
-        <span v-else>No orders on this page.</span>
+        <span v-else>{{ $tr("No orders on this page.") }}</span>
         <RouterLink
           v-if="data.page * data.limit < data.total"
           class="account-link"
           :to="{ query: { page: data.page + 1 } }"
-          >Next →</RouterLink
+          >{{ $tr("Next →") }}</RouterLink
         >
       </div>
     </template>

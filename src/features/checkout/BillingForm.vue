@@ -15,7 +15,7 @@ defineEmits(["check", "edit"]);
     @submit.prevent="$emit('check')"
     @input="$emit('edit')"
   >
-    <h1>Billing Information</h1>
+    <h1>{{ $tr("Billing Information") }}</h1>
     <div class="billing-grid">
       <label
         v-for="[key, label, placeholder] in [
@@ -24,35 +24,40 @@ defineEmits(["check", "edit"]);
           ['company', 'Company name (optional)', 'Company name'],
         ]"
         :key="key"
-        >{{ label
+        >{{ $tr(label)
         }}<input
           :disabled="busy"
           v-model="billing[key]"
-          :placeholder="placeholder" /></label
+          :placeholder="$tr(placeholder)" /></label
       ><FormField
         class="wide"
-        label="Street address"
+        :label="$tr('Street address')"
         :error="addressError"
         v-slot="{ control }"
         ><UiInput
           v-bind="control"
-          aria-label="Delivery address"
+          :aria-label="$tr('Delivery address')"
           autocomplete="street-address"
           :disabled="busy"
           required
           v-model="address"
-          placeholder="Street address" /></FormField
+          :placeholder="$tr('Street address')" /></FormField
       ><label
         v-for="[key, label] in [
           ['country', 'Country / Region'],
           ['zip', 'Zip code'],
         ]"
         :key="key"
-        >{{ label
-        }}<input :disabled="busy" v-model="billing[key]" :placeholder="label"
+        >{{ $tr(label)
+        }}<input
+          :disabled="busy"
+          v-model="billing[key]"
+          :placeholder="$tr(label)"
       /></label>
       <DeliveryZoneSelector v-model="zone" :busy="busy" />
     </div>
-    <UiButton type="submit" :loading="busy">Check delivery options</UiButton>
+    <UiButton type="submit" :loading="busy">{{
+      $tr("Check delivery options")
+    }}</UiButton>
   </form>
 </template>

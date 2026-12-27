@@ -5,13 +5,13 @@ import { state } from "../../api";
 </script>
 <template>
   <aside class="summary-box">
-    <h2>Cart Total</h2>
+    <h2>{{ $tr("Cart Total") }}</h2>
     <p v-if="!cartCurrency" role="alert">
-      Remove items in a different currency before checkout.
+      {{ $tr("Remove items in a different currency before checkout.") }}
     </p>
     <template v-else
       ><p>
-        Subtotal
+        {{ $tr("Subtotal") }}
         <b>{{
           money(
             state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
@@ -19,8 +19,12 @@ import { state } from "../../api";
           )
         }}</b>
       </p>
-      <p>Shipping <span>Calculated at checkout</span></p>
-      <RouterLink class="cta" to="/checkout">Proceed to Checkout</RouterLink>
+      <p>
+        {{ $tr("Shipping") }} <span>{{ $tr("Calculated at checkout") }}</span>
+      </p>
+      <RouterLink class="cta" to="/checkout">{{
+        $tr("Proceed to Checkout")
+      }}</RouterLink>
     </template>
   </aside>
 </template>

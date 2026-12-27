@@ -14,9 +14,9 @@ export function useQuote() {
     delivery = ref<number | "">(""),
     payment = ref(""),
     message = ref("");
-  const previousTotal = ref("");
+  const previousTotal = ref<{ amount: number; currency: string } | null>(null);
   function invalidate() {
-    previousTotal.value = "";
+    previousTotal.value = null;
     quote.value = null;
     message.value = "";
     sessionStorage.removeItem("checkoutAttempt");
@@ -67,7 +67,7 @@ export function useQuote() {
         promoCode: appliedCode.value || undefined,
       }),
     );
-    previousTotal.value = "";
+    previousTotal.value = null;
     displayQuote(next);
   }
   function displayQuote(next: Quote) {

@@ -13,7 +13,11 @@ defineEmits<{ select: [id: number] }>();
 </script>
 <template>
   <div v-if="product.variants?.length" class="packs">
-    <div v-if="product.variants.length > 1" role="group" aria-label="Pack size">
+    <div
+      v-if="product.variants.length > 1"
+      role="group"
+      :aria-label="$tr('Pack size')"
+    >
       <button
         v-for="v in product.variants"
         :key="v.id"
@@ -27,7 +31,7 @@ defineEmits<{ select: [id: number] }>();
     </div>
     <span aria-live="polite"
       >{{ product.variantLabel }} · {{ product.sku }} ·
-      {{ product.stock }} available</span
+      {{ $num(product.stock) }} {{ $tr("available") }}</span
     >
   </div>
 </template>

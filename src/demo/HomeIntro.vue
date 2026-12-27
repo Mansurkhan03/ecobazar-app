@@ -33,7 +33,7 @@ const services = [
   <section class="harvest">
     <button
       class="prev"
-      aria-label="Previous slide"
+      :aria-label="$tr('Previous slide')"
       @click="slide = (slide + 2) % 3"
     >
       <img src="/shopery/dd025.svg" alt="" />
@@ -41,20 +41,20 @@ const services = [
     <div class="basket">
       <img :src="'/shopery/' + slides[slide].image" alt="" /><b
         v-if="slide === 1"
-        >70%<small>OFF</small></b
+        >70%<small>{{ $tr("OFF") }}</small></b
       >
     </div>
     <div class="pitch">
-      <small>{{ slides[slide].label }}</small>
-      <h1>{{ slides[slide].title }}</h1>
-      <p>Free shipping on all your order. we deliver, you enjoy</p>
+      <small>{{ $tr(slides[slide].label) }}</small>
+      <h1>{{ $tr(slides[slide].title) }}</h1>
+      <p>{{ $tr("Free shipping on all your order. we deliver, you enjoy") }}</p>
       <RouterLink class="cta" :to="slides[slide].to"
-        >Shop now <img src="/shopery/15ed7.svg" alt=""
+        >{{ $tr("Shop now") }} <img src="/shopery/15ed7.svg" alt=""
       /></RouterLink>
     </div>
     <button
       class="next"
-      aria-label="Next slide"
+      :aria-label="$tr('Next slide')"
       @click="slide = (slide + 1) % 3"
     >
       <img src="/shopery/b7512.svg" alt="" />
@@ -74,8 +74,8 @@ const services = [
       v-for="([icon, title, sub], i) in services"
       :key="title"
       :to="'/info/' + ['delivery', 'contact', 'faq', 'returns'][i]"
-      ><img :src="'/shopery/' + icon" alt="" /><strong>{{ title }}</strong
-      ><span>{{ sub }}</span></RouterLink
+      ><img :src="'/shopery/' + icon" alt="" /><strong>{{ $tr(title) }}</strong
+      ><span>{{ $tr(sub) }}</span></RouterLink
     >
   </section>
 </template>

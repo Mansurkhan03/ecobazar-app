@@ -15,20 +15,22 @@ const stages = ["placed", "packing", "shipped", "delivered"];
 </script>
 <template>
   <PagePanel :busy="busy" :error="error"
-    ><h1>Order details</h1>
-    <p v-if="retrying">Connection interrupted. Retrying automatically…</p>
+    ><h1>{{ $tr("Order details") }}</h1>
+    <p v-if="retrying">
+      {{ $tr("Connection interrupted. Retrying automatically…") }}
+    </p>
     <button v-if="error && data?.status !== 'delivered'" @click="refresh">
-      Refresh status
+      {{ $tr("Refresh status") }}
     </button>
     <div v-if="data" role="status">
-      <RouterLink class="account-link" to="/account/orders"
-        >← Buyurtmalarim</RouterLink
-      >
+      <RouterLink class="account-link" to="/account/orders">{{
+        $tr("← My orders")
+      }}</RouterLink>
       <h2>{{ data.number || data.reference }}</h2>
       <ol
         v-if="stages.includes(data.status)"
         class="stages"
-        aria-label="Delivery progress"
+        :aria-label="$tr('Delivery progress')"
       >
         <li
           v-for="(stage, i) in stages"
@@ -36,40 +38,50 @@ const stages = ["placed", "packing", "shipped", "delivered"];
           :aria-current="stage === data.status ? 'step' : undefined"
           :class="{ reached: i <= stages.indexOf(data.status) }"
         >
-          {{ stage }}
+          {{ $tr(stage) }}
         </li>
       </ol>
-      <p v-if="data.status === 'cancelled'">This order was cancelled.</p>
+      <p v-if="data.status === 'cancelled'">
+        {{ $tr("This order was cancelled.") }}
+      </p>
       <section v-if="data.payment === 'payme'" class="payme-status">
-        <strong>Payme · {{ paymentState(data) }}</strong>
+        <strong>Payme · {{ $tr(paymentState(data)) }}</strong>
         <template v-if="data.paymentStatus === 'pending'">
-          <p v-if="data.paymentTestMode">Test mode · Payme sinov rejimi</p>
+          <p v-if="data.paymentTestMode">{{ $tr("Test mode") }}</p>
           <a
             v-if="paymeUrl(data)"
             :href="paymeUrl(data)"
             referrerpolicy="no-referrer"
-            >Pay now · To‘lash</a
+            >{{ $tr("Pay now") }}</a
           >
-          <p v-else>Payment unavailable. Please contact the store.</p>
+          <p v-else>
+            {{ $tr("Payment unavailable. Please contact the store.") }}
+          </p>
         </template>
       </section>
-      <p v-else>{{ data.status }} · Payment {{ data.paymentStatus }}</p>
+      <p v-else>
+        {{ $tr(data.status) }} {{ $tr("· Payment") }}
+        {{ $tr(data.paymentStatus) }}
+      </p>
       <p v-for="i in data.items">
-        {{ i.quantity }} × {{ i.name }} {{ i.variantLabel }} {{ i.sku }} ·
+        {{ $num(i.quantity) }} × {{ i.name }} {{ i.variantLabel }} {{ i.sku }} ·
         {{ money(i.amount, data.currency) }}
       </p>
       <template v-if="data.promoCode">
-        <p>Subtotal {{ money(data.subtotalBeforeDiscount, data.currency) }}</p>
+        <p>
+          {{ $tr("Subtotal") }}
+          {{ money(data.subtotalBeforeDiscount, data.currency) }}
+        </p>
         <p class="saving">
-          Discount ({{ data.promoCode }})
+          {{ $tr("Discount (") }}{{ data.promoCode }})
           {{ money(-data.discountAmount, data.currency) }}
         </p>
       </template>
       <p>
-        {{ data.address }} · Delivery
+        {{ data.address }} {{ $tr("· Delivery") }}
         {{ money(data.deliveryFee, data.currency) }}
       </p>
-      <b>Total {{ money(data.total, data.currency) }}</b>
+      <b>{{ $tr("Total") }} {{ money(data.total, data.currency) }}</b>
       <OrderService :key="data.id" :order="data" @refresh="refresh" /></div
   ></PagePanel>
 </template>

@@ -1,6 +1,6 @@
 import { placeOrder } from "../orders/api";
 import { withCart, clearCart } from "../cart/cart";
-import { money } from "../../shared/format/money";
+
 import { paymeUrl } from "../orders/payment";
 import { useRouter } from "vue-router";
 
@@ -65,8 +65,11 @@ export function useOrderAttempt({
         displayQuote(revised);
         appliedCode.value = promoInput.value = revised.promoCode || "";
         previousTotal.value = Number.isSafeInteger(pending.expectedTotal)
-          ? money(pending.expectedTotal, pending.currency || revised.currency)
-          : "";
+          ? {
+              amount: pending.expectedTotal,
+              currency: pending.currency || revised.currency,
+            }
+          : null;
         if (!previousTotal.value) message.value = e.data.message;
         return;
       }

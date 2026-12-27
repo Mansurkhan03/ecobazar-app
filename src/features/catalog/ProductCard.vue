@@ -16,7 +16,7 @@ const p = computed(() => selected(props.product));
   <article class="card">
     <button
       class="heart"
-      :aria-label="'Save or remove ' + p.name"
+      :aria-label="$tr('Save or remove') + ' ' + p.name"
       :aria-pressed="state.wishlist.some((x) => x.id === p.id)"
       @click="wish(p)"
     >
@@ -34,11 +34,10 @@ const p = computed(() => selected(props.product));
     >
     <VariantPicker :product="p" @select="choices[p.id] = $event" />
     <div class="row">
-      <b>{{ p.stock ? money(p.price, p.currency) : "Out of stock" }}</b><button
-        :disabled="!p.stock"
-        @click="adjustCart(p, 1)"
-      >
-        + Add
+      <b>{{
+        p.stock ? money(p.price, p.currency) : $tr("Out of stock")
+      }}</b><button :disabled="!p.stock" @click="adjustCart(p, 1)">
+        {{ $tr("+ Add") }}
       </button>
     </div>
   </article>

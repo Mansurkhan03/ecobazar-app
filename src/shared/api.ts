@@ -1,3 +1,4 @@
+import { locale } from "./i18n";
 export const base: string = (import.meta.env.VITE_API_URL || "").replace(
   /\/$/,
   "",
@@ -20,6 +21,7 @@ export async function request(
     cache: token || path === "/cart" ? "no-store" : "default",
     headers: {
       Accept: "application/json",
+      "Accept-Language": locale.value,
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: "Bearer " + token } : {}),
       ...headers,

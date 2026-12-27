@@ -97,6 +97,6 @@ for (const sandbox of [true,false]) test(sandbox?'Payme sandbox retry and verifi
  await expect(page.getByText(/Pending payment/)).toBeVisible()
  paid=true
  await page.reload()
- await expect(page.getByText(/Paid ·/)).toBeVisible()
+ await expect(page.getByText(/^Payme · Paid$/)).toBeVisible()
  await expect(page.getByRole('link',{name:/Pay now/})).toHaveCount(0)
 })

@@ -27,8 +27,8 @@ function filter(key, value) {
 }
 </script>
 <template>
-  <p v-if="loading" role="status">Loading…</p>
-  <p v-else-if="err" role="alert">{{ err }}</p>
+  <p v-if="loading" role="status">{{ $tr("Loading…") }}</p>
+  <p v-else-if="err" role="alert">{{ $tr(err) }}</p>
   <section
     v-else-if="data"
     :class="{
@@ -39,13 +39,12 @@ function filter(key, value) {
   >
     <div class="heading">
       <div>
-        <h2>{{ home ? "Introducing Our Products" : "Shop produce" }}</h2>
+        <h2>{{ $tr(home ? "Introducing Our Products" : "Shop produce") }}</h2>
       </div>
-      <RouterLink v-if="home" to="/shop">View all →</RouterLink>
+      <RouterLink v-if="home" to="/shop">{{ $tr("View all →") }}</RouterLink>
     </div>
     <nav class="category-tabs" v-if="home">
-      <RouterLink to="/">All</RouterLink
-      ><RouterLink
+      <RouterLink to="/">{{ $tr("All") }}</RouterLink><RouterLink
         v-for="c in data.cats"
         :key="c"
         :to="{ path: '/shop', query: { category: c } }"
@@ -68,7 +67,7 @@ function filter(key, value) {
         :product="p"
       />
     </div>
-    <p v-if="!data.items.length">No matching products.</p>
+    <p v-if="!data.items.length">{{ $tr("No matching products.") }}</p>
     <nav v-if="data.total > 12">
       <button
         v-for="n in Math.ceil(data.total / 12)"

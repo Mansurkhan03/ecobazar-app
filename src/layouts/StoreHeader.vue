@@ -1,4 +1,5 @@
 <script setup>
+import LanguagePicker from "../shared/i18n/LanguagePicker.vue";
 import { cartCurrency } from "../features/cart/cartCurrency";
 import { store } from "../features/settings/useStoreSettings";
 import { computed, ref, watch } from "vue";
@@ -27,14 +28,16 @@ watch(
         store.storeAddress || store.storeName
       }}</span
     ><span
-      >Eng ·
+      ><LanguagePicker />
       <RouterLink :to="state.token ? '/account' : '/login'">{{
-        state.token ? "My Account" : "Sign In"
+        $tr(state.token ? "My Account" : "Sign In")
       }}</RouterLink>
       /
-      <RouterLink v-if="state.token" to="/account/orders"
-        >Buyurtmalarim</RouterLink
-      ><RouterLink v-else to="/register">Sign Up</RouterLink></span
+      <RouterLink v-if="state.token" to="/account/orders">{{
+        $tr("My orders")
+      }}</RouterLink><RouterLink v-else to="/register">{{
+        $tr("Sign Up")
+      }}</RouterLink></span
     >
   </div>
   <header>
@@ -47,21 +50,22 @@ watch(
     >
       <input
         v-model="search"
-        aria-label="Search products"
-        placeholder="Search"
-      /><button>Search</button>
+        :aria-label="$tr('Search products')"
+        :placeholder="$tr('Search')"
+      /><button>{{ $tr("Search") }}</button>
     </form>
     <nav>
-      <RouterLink aria-label="♡ Wishlist" to="/wishlist"
+      <RouterLink :aria-label="$tr('♡ Wishlist')" to="/wishlist"
         ><img src="/shopery/f025d.svg" alt="" /></RouterLink
       ><RouterLink
         class="cart-link"
         :aria-busy="state.cartPending > 0"
-        :aria-label="'Cart (' + cartCount + ')'"
+        :aria-label="$tr('Cart') + ' (' + $num(cartCount) + ')'"
         to="/cart"
         ><img src="/shopery/528ca.svg" alt="" /><span aria-live="polite"
-          >Shopping cart ({{ cartCount }})<b v-if="state.cartPending"
-            >Updating…</b
+          >{{ $tr("Shopping cart (") }}{{ $num(cartCount) }})<b
+            v-if="state.cartPending"
+            >{{ $tr("Updating…") }}</b
           ><b v-else-if="$route.name !== 'checkout' && cartCurrency">{{
             money(
               state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
@@ -73,9 +77,11 @@ watch(
     </nav>
   </header>
   <nav class="market-nav">
-    <RouterLink to="/shop">☰　All Categories</RouterLink
-    ><RouterLink to="/">Home</RouterLink><RouterLink to="/shop">Shop</RouterLink
-    ><RouterLink to="/info/faq">FAQs</RouterLink
-    ><RouterLink to="/info/contact">Contact Us</RouterLink>
+    <RouterLink to="/shop">{{
+      $tr("☰ All Categories")
+    }}</RouterLink><RouterLink to="/">{{ $tr("Home") }}</RouterLink
+    ><RouterLink to="/shop">{{ $tr("Shop") }}</RouterLink
+    ><RouterLink to="/info/faq">{{ $tr("FAQs") }}</RouterLink
+    ><RouterLink to="/info/contact">{{ $tr("Contact Us") }}</RouterLink>
   </nav>
 </template>

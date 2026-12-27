@@ -3,14 +3,14 @@ defineProps({ quote: Object, busy: Boolean });
 const payment = defineModel();
 defineEmits(["change"]);
 function paymentLabel(option) {
-  if (option.id === "cash") return "Cash on delivery · Yetkazilganda naqd";
-  if (option.id === "payme") return "Payme · Onlayn to‘lov";
+  if (option.id === "cash") return "Cash on delivery";
+  if (option.id === "payme") return "Payme · Online payment";
   return option.name;
 }
 </script>
 <template>
   <fieldset class="payment-methods">
-    <legend>Payment Method</legend>
+    <legend>{{ $tr("Payment Method") }}</legend>
     <label v-for="p in quote.payments" :key="p.id"
       ><input
         type="radio"
@@ -19,7 +19,7 @@ function paymentLabel(option) {
         :value="p.id"
         :disabled="busy"
         @change="$emit('change')"
-      />{{ paymentLabel(p) }}</label
+      />{{ $tr(paymentLabel(p)) }}</label
     >
   </fieldset>
 </template>

@@ -21,20 +21,20 @@ function editQuantity(line: CartLine, input: EventTarget | null) {
     ><span>{{ money(line.product.price, line.product.currency) }}</span>
     <div class="stepper">
       <button
-        aria-label="Decrease quantity"
+        :aria-label="$tr('Decrease quantity')"
         :disabled="line.quantity <= 1"
         @click="adjustCart(line.product, -1)"
       >
         −</button
       ><input
-        aria-label="Quantity"
+        :aria-label="$tr('Quantity')"
         type="number"
         min="1"
         :max="line.product.stock"
         :value="line.quantity"
         @change="editQuantity(line, $event.target)"
       /><button
-        aria-label="Increase quantity"
+        :aria-label="$tr('Increase quantity')"
         :disabled="line.quantity >= line.product.stock"
         @click="adjustCart(line.product, 1)"
       >
@@ -45,7 +45,7 @@ function editQuantity(line: CartLine, input: EventTarget | null) {
       money(line.product.price * line.quantity, line.product.currency)
     }}</b><button
       class="cross"
-      aria-label="Remove"
+      :aria-label="$tr('Remove')"
       @click="setQuantity(line.product, 0)"
     >
       ×

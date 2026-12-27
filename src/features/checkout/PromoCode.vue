@@ -6,7 +6,8 @@ defineEmits(["apply", "remove"]);
 <template>
   <div class="coupon" v-if="quote || promoError">
     <label
-      >Promo code<input
+      >{{ $tr("Promo code")
+      }}<input
         v-model="promoInput"
         maxlength="64"
         :disabled="busy || !!quote?.promoCode"
@@ -19,16 +20,16 @@ defineEmits(["apply", "remove"]);
       :disabled="busy || !promoInput.trim()"
       @click="$emit('apply')"
     >
-      Apply · Qo‘llash
+      {{ $tr("Apply") }}
     </button>
     <button
       v-if="quote?.promoCode || promoError"
       :disabled="busy"
       @click="$emit('remove')"
     >
-      Remove · O‘chirish
+      {{ $tr("Remove") }}
     </button>
-    <span v-if="promoError" role="alert">{{ promoError }}</span>
+    <span v-if="promoError" role="alert">{{ $tr(promoError) }}</span>
   </div>
 </template>
 <style scoped>

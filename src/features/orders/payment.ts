@@ -2,13 +2,13 @@ import type { OrderReceipt } from "./order.types";
 export function paymentState(order: Pick<OrderReceipt, "paymentStatus">) {
   switch (order.paymentStatus) {
     case "pending":
-      return "Pending payment · To‘lov kutilmoqda";
+      return "Pending payment";
     case "paid":
-      return "Paid · To‘langan";
+      return "Paid";
     case "refunded":
-      return "Refunded · Qaytarilgan";
+      return "Refunded";
     case "cancelled":
-      return "Cancelled · Bekor qilingan";
+      return "Cancelled";
     default:
       return order.paymentStatus;
   }

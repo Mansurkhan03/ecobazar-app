@@ -19,26 +19,26 @@ import { store } from "../features/settings/useStoreSettings";
       </p>
     </section>
     <section>
-      <h3>My Account</h3>
+      <h3>{{ $tr("My Account") }}</h3>
       <RouterLink
         v-for="(label, url) in {
           '/account': 'My Account',
-          '/account/orders': 'Buyurtmalarim',
+          '/account/orders': 'My orders',
           '/cart': 'Shopping Cart',
           '/wishlist': 'Wishlist',
         }"
         :key="url"
         :to="url"
-        >{{ label }}</RouterLink
+        >{{ $tr(label) }}</RouterLink
       >
     </section>
     <section>
-      <h3>Helps</h3>
+      <h3>{{ $tr("Helps") }}</h3>
       <RouterLink
         v-for="s in ['contact', 'faq', 'delivery', 'returns', 'privacy']"
         :key="s"
         :to="'/info/' + s"
-        >{{ s }}</RouterLink
+        >{{ $tr(s) }}</RouterLink
       >
     </section>
     <section v-if="demo">

@@ -52,8 +52,8 @@ async function review() {
 }
 </script>
 <template>
-  <p v-if="loading" role="status">Loading…</p>
-  <p v-else-if="err" role="alert">{{ err }}</p>
+  <p v-if="loading" role="status">{{ $tr("Loading…") }}</p>
+  <p v-else-if="err" role="alert">{{ $tr(err) }}</p>
   <section v-else-if="detail" class="product">
     <div>
       <img
@@ -65,7 +65,7 @@ async function review() {
         v-show="detail.images.length > 1"
         @click="image = i"
       >
-        Image {{ i + 1 }}
+        {{ $tr("Image") }} {{ i + 1 }}
       </button>
     </div>
     <div>
@@ -73,7 +73,7 @@ async function review() {
       <h1>{{ detail.name }}</h1>
       <b v-if="detail.stock"
         >{{ money(detail.price, detail.currency) }} / {{ detail.unit }}</b
-      ><b v-else>Out of stock</b>
+      ><b v-else>{{ $tr("Out of stock") }}</b>
       <p>{{ detail.description }}</p>
       <VariantPicker
         :product="detail"
@@ -82,9 +82,11 @@ async function review() {
           quantity = 1;
         "
       />
-      <p v-if="!detail.variants?.length">{{ detail.stock }} available</p>
+      <p v-if="!detail.variants?.length">
+        {{ $num(detail.stock) }} {{ $tr("available") }}
+      </p>
       <label
-        >Quantity
+        >{{ $tr("Quantity") }}
         <input
           type="number"
           v-model.number="quantity"
@@ -99,20 +101,24 @@ async function review() {
         "
         @click="adjustCart(detail, quantity)"
       >
-        Add to cart
+        {{ $tr("Add to cart") }}
       </button>
-      <button @click="wish(detail)">♡ Wishlist</button>
-      <h2>Reviews</h2>
+      <button @click="wish(detail)">{{ $tr("♡ Wishlist") }}</button>
+      <h2>{{ $tr("Reviews") }}</h2>
       <p v-for="r in detail.reviews">{{ r.rating }} / 5 · {{ r.comment }}</p>
-      <p v-if="!detail.reviews?.length">No published reviews yet.</p>
+      <p v-if="!detail.reviews?.length">
+        {{ $tr("No published reviews yet.") }}
+      </p>
       <form @submit.prevent="review">
         <label
-          >Rating
+          >{{ $tr("Rating") }}
           <select v-model="rating">
             <option v-for="n in 5" :value="n">{{ n }}</option>
           </select></label
-        ><label>Your review<textarea required v-model="comment" /></label
-        ><button>Submit review</button>
+        ><label
+          >{{ $tr("Your review")
+          }}<textarea required v-model="comment" /></label
+        ><button>{{ $tr("Submit review") }}</button>
       </form>
     </div>
   </section>

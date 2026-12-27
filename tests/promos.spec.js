@@ -69,14 +69,14 @@ test("reviews, corrects and removes a coupon before confirming the discounted or
   await page.getByText("Check delivery options").click();
   const apply = async (code) => {
     await page.getByLabel("Promo code").fill(code);
-    await page.getByText(/Qo‘llash/).click();
+    await page.getByText(/^Apply$/).click();
   };
   await apply("OLD");
   await expect(page.getByRole("alert")).toHaveText("Coupon expired");
   await expect(page.getByText("Confirm order")).toBeDisabled();
   await apply("SAVE");
   await expect(page.getByText("Discount (SAVE)")).toContainText("20.00");
-  await page.getByText(/O‘chirish/).click();
+  await page.getByText(/^Remove$/).click();
   await expect(page.getByText(/Total .*210.00/)).toBeVisible();
   await apply("SAVE");
   await expect(page.getByText(/Total .*190.00/)).toBeVisible();

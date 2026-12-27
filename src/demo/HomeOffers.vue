@@ -28,22 +28,24 @@ onUnmounted(() => clearInterval(timer));
       }"
     >
       <small>{{
-        ["Starting at $14.99", "Drink Sale", "100% Organic"][i]
+        $tr(["Starting at $14.99", "Drink Sale", "100% Organic"][i])
       }}</small>
-      <h2>{{ offer }}</h2>
-      <RouterLink to="/shop">Shop Now →</RouterLink>
+      <h2>{{ $tr(offer) }}</h2>
+      <RouterLink to="/shop">{{ $tr("Shop Now →") }}</RouterLink>
     </article>
   </section>
   <section class="bestdeal">
-    <small>Best Deals</small>
-    <h2>Our Special Products<br />Deal of the Month</h2>
+    <small>{{ $tr("Best Deals") }}</small>
+    <h2>
+      {{ $tr("Our Special Products") }}<br />{{ $tr("Deal of the Month") }}
+    </h2>
     <div class="clock" v-if="remaining">
       <span v-for="(part, i) in parts" :key="i"
         ><b>{{ String(part).padStart(2, "0") }}</b
-        >{{ ["Days", "Hours", "Mins", "Secs"][i] }}</span
+        >{{ $tr(["Days", "Hours", "Mins", "Secs"][i]) }}</span
       >
     </div>
-    <RouterLink class="cta" to="/shop">Shop now →</RouterLink>
+    <RouterLink class="cta" to="/shop">{{ $tr("Shop now →") }}</RouterLink>
   </section>
 </template>
 

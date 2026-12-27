@@ -14,10 +14,11 @@ const shown = computed(() => state.wishlist.map(selected));
 </script>
 <template>
   <section class="commerce-list">
-    <h1>My Wishlist</h1>
+    <h1>{{ $tr("My Wishlist") }}</h1>
     <div v-if="shown.length" class="list-box">
       <div class="wish-row column-head">
-        <span>Product</span><span>Price</span><span>Stock Status</span
+        <span>{{ $tr("Product") }}</span><span>{{ $tr("Price") }}</span
+        ><span>{{ $tr("Stock Status") }}</span
         ><span></span>
       </div>
       <article v-for="p in shown" :key="p.id" class="wish-row">
@@ -32,15 +33,14 @@ const shown = computed(() => state.wishlist.map(selected));
         </div>
         <span
           ><em :class="{ sold: !p.stock }">{{
-            p.stock ? "In Stock" : "Out of Stock"
+            $tr(p.stock ? "In Stock" : "Out of Stock")
           }}</em></span
         >
         <div class="actions">
           <button :disabled="!p.stock" @click="adjustCart(p, 1)">
-            Add to Cart</button
-          ><button
+            {{ $tr("Add to Cart") }}</button><button
             class="cross"
-            :aria-label="'Remove ' + p.name"
+            :aria-label="$tr('Remove') + ' ' + p.name"
             @click="wish(p)"
           >
             ×
@@ -49,7 +49,8 @@ const shown = computed(() => state.wishlist.map(selected));
       </article>
     </div>
     <p v-else>
-      Your wishlist is empty. <RouterLink to="/shop">Browse produce</RouterLink>
+      {{ $tr("Your wishlist is empty.") }}
+      <RouterLink to="/shop">{{ $tr("Browse produce") }}</RouterLink>
     </p>
   </section>
 </template>

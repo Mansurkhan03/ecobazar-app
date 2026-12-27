@@ -1,3 +1,4 @@
+import { locale } from "./shared/i18n";
 import type { ApiError } from "./shared/api/types";
 import { reactive } from "vue";
 import { base, demo, request } from "./shared/api";
@@ -43,7 +44,11 @@ async function revoke(token: string) {
   try {
     const response = await fetch(base + "/auth/logout", {
       method: "POST",
-      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: "application/json",
+        "Accept-Language": locale.value,
+      },
       keepalive: true,
       signal: AbortSignal.timeout(4000),
     });

@@ -21,7 +21,7 @@ const HomeOffers =
   <HomeIntro v-if="HomeIntro" /><CatalogGrid home v-slot="{ items }">
     <HomeOffers v-if="HomeOffers" />
     <section v-if="items.length" class="featured">
-      <h2>Featured Products</h2>
+      <h2>{{ $tr("Featured Products") }}</h2>
       <div class="grid">
         <RouterLink
           v-for="p in items.slice(0, 4).map((item) => productOffer(item))"
@@ -37,7 +37,7 @@ const HomeOffers =
           />
           <h3>{{ p.name }}</h3>
           <b>{{
-            p.stock ? money(p.price, p.currency) : "Out of stock"
+            p.stock ? money(p.price, p.currency) : $tr("Out of stock")
           }}</b></RouterLink
         >
       </div>

@@ -59,7 +59,7 @@ test("customer pages through orders and tracks a shipment", async ({
   });
   await page.goto("http://127.0.0.1:5185/account/orders");
   await expect(
-    page.getByRole("heading", { name: "Buyurtmalarim" }),
+    page.getByRole("heading", { name: "My orders" }),
   ).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(10);
   await page.getByRole("link", { name: /Next/ }).click();
@@ -72,7 +72,7 @@ test("customer pages through orders and tracks a shipment", async ({
     "1 × Pears · 1 kg",
   ]);
   await expect(row).toContainText("475");
-  await row.getByRole("link", { name: "Batafsil / Kuzatish" }).click();
+  await row.getByRole("link", { name: "Details / Track" }).click();
   await expect(page).toHaveURL(/\/orders\/1$/);
   await expect(page.getByRole("heading", { name: "EC-1001" })).toBeVisible();
   await expect(page.locator('[aria-current="step"]')).toHaveText("shipped");

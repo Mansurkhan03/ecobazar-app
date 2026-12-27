@@ -105,7 +105,7 @@ test("replaces stale pricing in place and requires explicit reconfirmation", asy
   const confirm = page.getByRole("button", { name: "Confirm order" });
   await confirm.click();
   const notice = summary.getByRole("alert");
-  await expect(notice).toContainText("qayta tasdiqlang");
+  await expect(notice).toContainText("confirm again");
   await expect(notice).toContainText(/845\.00.*→.*1,025\.00/);
   await expect(address).toHaveValue("Market Street");
   await expect(page.getByLabel("First name")).toHaveValue("Aziza");

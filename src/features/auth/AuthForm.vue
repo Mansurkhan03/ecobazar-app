@@ -34,23 +34,25 @@ function authenticate() {
     :busy="busy"
     :error="error"
     :message="message"
-    ><h1>{{ route.meta.title }}</h1>
+    ><h1>{{ $tr(route.meta.title) }}</h1>
     <form @submit.prevent="authenticate">
       <FormField
         v-if="route.name !== 'reset'"
-        label="Email"
+        :label="$tr('Email')"
         :error="fields.email"
         v-slot="{ control }"
         ><UiInput v-bind="control" type="email" required v-model="email"
       /></FormField>
       <FormField
         v-if="route.name !== 'recover'"
-        label="Password"
+        :label="$tr('Password')"
         :error="fields.password"
         v-slot="{ control }"
         ><UiInput v-bind="control" type="password" required v-model="password"
       /></FormField>
-      <UiButton type="submit" :loading="busy">{{ route.meta.title }}</UiButton>
+      <UiButton type="submit" :loading="busy">{{
+        $tr(route.meta.title)
+      }}</UiButton>
     </form>
     <nav>
       <RouterLink
@@ -62,7 +64,7 @@ function authenticate() {
         }"
         v-show="url !== route.path"
         :to="url"
-        >{{ label }}</RouterLink
+        >{{ $tr(label) }}</RouterLink
       >
     </nav></PagePanel
   >
