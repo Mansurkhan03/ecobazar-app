@@ -1,3 +1,4 @@
+import { releaseHeaders, report } from "./monitoring";
 import { locale } from "./i18n";
 export const base: string = (import.meta.env.VITE_API_URL || "").replace(
   /\/$/,
@@ -20,6 +21,7 @@ export async function request(
     credentials: "include",
     cache: token || path === "/cart" ? "no-store" : "default",
     headers: {
+      ...releaseHeaders,
       Accept: "application/json",
       "Accept-Language": locale.value,
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -27,6 +29,9 @@ export async function request(
       ...headers,
     },
     body: body ? JSON.stringify(body) : undefined,
+  }).catch((error) => {
+    if (!signal.aborted) report("network");
+    throw error;
   });
   const data: unknown = await response.json().catch(() => null);
   signal.throwIfAborted();

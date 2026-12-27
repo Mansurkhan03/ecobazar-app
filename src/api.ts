@@ -99,6 +99,7 @@ export async function api<T = unknown>(
       {
         data: failure,
         status: response.status,
+        requestId: response.headers.get("X-Request-ID"),
         retryAfter: response.headers.get("Retry-After"),
       },
     ) satisfies ApiError;

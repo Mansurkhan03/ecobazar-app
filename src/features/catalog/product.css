@@ -4,6 +4,9 @@
   gap: var(--space-xl);
 }
 .product img {
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
   width: 100%;
 }
 .product {

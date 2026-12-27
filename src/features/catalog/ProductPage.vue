@@ -1,4 +1,5 @@
 <script setup>
+import ProductImage from "../catalog/ProductImage.vue";
 import "./product.css";
 import { useRoute } from "vue-router";
 import { useResource } from "../../shared/composables/useResource";
@@ -63,11 +64,7 @@ async function review() {
   <p v-else-if="err" role="alert">{{ $tr(err) }}</p>
   <section v-else-if="detail" class="product">
     <div>
-      <img
-        fetchpriority="high"
-        :src="detail.images[image]"
-        :alt="detail.name"
-      /><button
+      <ProductImage :product="detail" :index="image" priority detail /><button
         v-for="(_, i) in detail.images"
         v-show="detail.images.length > 1"
         @click="image = i"

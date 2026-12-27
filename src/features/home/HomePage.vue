@@ -1,4 +1,5 @@
 <script setup>
+import ProductImage from "../catalog/ProductImage.vue";
 import CatalogGrid from "../catalog/CatalogGrid.vue";
 import { productOffer } from "../catalog/productOffer";
 import { defineAsyncComponent } from "vue";
@@ -28,13 +29,7 @@ const HomeOffers =
           :key="p.id"
           class="card"
           :to="'/product/' + p.id"
-          ><img
-            loading="lazy"
-            width="260"
-            height="200"
-            :src="p.images[0]"
-            :alt="p.name"
-          />
+          ><ProductImage :product="p" />
           <h3>{{ p.name }}</h3>
           <b>{{
             p.stock ? money(p.price, p.currency) : $tr("Out of stock")

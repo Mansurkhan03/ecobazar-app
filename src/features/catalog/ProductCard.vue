@@ -1,4 +1,5 @@
 <script setup>
+import ProductImage from "../catalog/ProductImage.vue";
 import { computed } from "vue";
 import { adjustCart } from "../cart/cart";
 import { money } from "../../shared/format/money";
@@ -26,14 +27,9 @@ const p = computed(() => selected(props.product));
         path: '/product/' + p.id,
         query: p.variantId ? { variant: p.variantId } : {},
       }"
-      ><img
-        :loading="priority ? 'eager' : 'lazy'"
-        :fetchpriority="priority ? 'high' : 'auto'"
-        width="260"
-        height="200"
-        :src="p.images[0]"
-        :alt="p.name"
-      /><small>{{ p.category }} · {{ p.unit }}</small>
+      ><ProductImage :product="p" :priority="priority" /><small
+        >{{ p.category }} · {{ p.unit }}</small
+      >
       <h3>{{ p.name }}</h3></RouterLink
     >
     <VariantPicker :product="p" @select="choices[p.id] = $event" />
