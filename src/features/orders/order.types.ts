@@ -3,3 +3,4 @@ export type OrderSummary = Schemas["OrderSummary"];
 export type OrderDetail = Schemas["OrderDetail"];
 export type OrderReceipt = Schemas["OrderReceipt"];
 export type OrderPage = Schemas["OrderPage"];
+export type Reorder = Schemas["Reorder"];

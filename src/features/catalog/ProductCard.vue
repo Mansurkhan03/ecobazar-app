@@ -21,7 +21,11 @@ const p = computed(() => selected(props.product));
       @click="wish(p)"
     >
       ♡</button
-    ><RouterLink :to="'/product/' + p.id"
+    ><RouterLink
+      :to="{
+        path: '/product/' + p.id,
+        query: p.variantId ? { variant: p.variantId } : {},
+      }"
       ><img
         :loading="priority ? 'eager' : 'lazy'"
         :fetchpriority="priority ? 'high' : 'auto'"

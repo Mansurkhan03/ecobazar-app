@@ -84,3 +84,26 @@
     padding: 10px;
   }
 }
+
+.prices {
+  border-block: 1px solid #dde6dc;
+  padding-block: 1rem;
+}
+.prices label {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+.prices input {
+  min-width: 0;
+  width: 8rem;
+  max-width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #a8b8a7;
+  border-radius: 0.5rem;
+}
+.shop-list .clear,
+.shop-list > p a {
+  color: #236c26;
+  text-decoration: underline;
+}

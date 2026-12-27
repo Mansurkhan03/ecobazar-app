@@ -14,21 +14,28 @@ const {
   error: err,
 } = useResource(
   () => route.query,
-  async (query) => {
-    const [result, cats] = await Promise.all([catalog(query), categories()]);
+  async (query, signal) => {
+    const [result, cats] = await Promise.all([
+      catalog(query, signal),
+      categories(signal),
+    ]);
     return { ...result, cats };
   },
 );
 function filter(key, value) {
+  const patch = typeof key === "string" ? { [key]: value || undefined } : key;
   router.push({
     name: "shop",
-    query: { ...route.query, page: 1, [key]: value || undefined },
+    query: { ...route.query, page: 1, ...patch },
   });
 }
 </script>
 <template>
   <p v-if="loading" role="status">{{ $tr("Loading…") }}</p>
-  <p v-else-if="err" role="alert">{{ $tr(err) }}</p>
+  <p v-else-if="err" role="alert">
+    {{ $tr(err) }}
+    <RouterLink to="/shop">{{ $tr("Clear filters") }}</RouterLink>
+  </p>
   <section
     v-else-if="data"
     :class="{
@@ -67,7 +74,12 @@ function filter(key, value) {
         :product="p"
       />
     </div>
-    <p v-if="!data.items.length">{{ $tr("No matching products.") }}</p>
+    <p v-if="!data.items.length">
+      {{ $tr("No matching products.") }}
+      <RouterLink v-if="!home && Object.keys(route.query).length" to="/shop">{{
+        $tr("Clear filters")
+      }}</RouterLink>
+    </p>
     <nav v-if="data.total > 12">
       <button
         v-for="n in Math.ceil(data.total / 12)"

@@ -26,6 +26,8 @@ export default defineConfig(({ mode }) => {
   }
   return {
     appType: "spa",
+    // Storefront components use the Composition API exclusively.
+    define: { __VUE_OPTIONS_API__: false },
     server: { proxy },
     preview: { proxy },
     plugins: [

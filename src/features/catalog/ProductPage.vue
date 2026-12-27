@@ -34,6 +34,13 @@ watch(
     choices.value = {};
   },
 );
+watch(
+  () => [route.params.id, route.query.variant],
+  ([id, variant]) => {
+    choices.value = variant ? { [id]: Number(variant) } : {};
+  },
+  { immediate: true },
+);
 const detail = computed(() => selected(source.value));
 useProductMeta(detail, route);
 async function review() {

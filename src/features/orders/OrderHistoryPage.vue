@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReorderButton from "./ReorderButton.vue";
 import { useRoute } from "vue-router";
 import { useResource } from "../../shared/composables/useResource";
 import { listOrders } from "./api";
@@ -61,6 +62,7 @@ const { data, busy, error, reload } = useResource(
         <RouterLink class="account-link" :to="'/orders/' + order.id">{{
           $tr("Details / Track")
         }}</RouterLink>
+        <ReorderButton :id="order.id" :number="order.number" />
       </article>
       <div class="pages" v-if="data.page > 1 || data.total > data.limit">
         <RouterLink

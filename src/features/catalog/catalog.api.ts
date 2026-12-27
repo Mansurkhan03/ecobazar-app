@@ -6,14 +6,24 @@ async function demoProducts() {
   if (import.meta.env.DEV) return (await import("../../demo/products")).samples;
   return [];
 }
-export async function catalog(params: LocationQuery) {
+export async function catalog(params: LocationQuery, signal?: AbortSignal) {
   const query: Record<string, string> = {};
   for (const [key, value] of Object.entries(params)) query[key] = String(value);
-  if (!demo) return api<CatalogPage>("/products?" + new URLSearchParams(query));
+  if (!demo)
+    return api<CatalogPage>(
+      "/products?" + new URLSearchParams(query),
+      "GET",
+      undefined,
+      {},
+      signal,
+    );
   const items = (await demoProducts()).filter(
     (p) =>
       (!query.category || p.category === query.category) &&
-      p.name.toLowerCase().includes((query.q || "").toLowerCase()),
+      (query.inStock !== "1" || p.stock > 0) &&
+      (query.minPrice == null || p.price >= Number(query.minPrice)) &&
+      (query.maxPrice == null || p.price <= Number(query.maxPrice)) &&
+      p.name.toLowerCase().includes((query.q || "").trim().toLowerCase()),
   );
   if (query.sort === "price") items.sort((a, b) => a.price - b.price);
   return {
@@ -21,10 +31,10 @@ export async function catalog(params: LocationQuery) {
     total: items.length,
   };
 }
-export const categories = () =>
+export const categories = (signal?: AbortSignal) =>
   demo
     ? Promise.resolve(["Fruit", "Vegetables"])
-    : api<string[]>("/categories");
+    : api<string[]>("/categories", "GET", undefined, {}, signal);
 export async function product(id: string | number) {
   const p = demo
     ? (await demoProducts()).find((x) => x.id === String(id))
