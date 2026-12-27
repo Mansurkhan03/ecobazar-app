@@ -207,6 +207,7 @@ for (const conflict of [false, true])
         await expect(add).toHaveCount(0);
         await dialog.getByRole("button", { name: "Review again" }).click();
       }
+      await expect(add).toBeEnabled();
       await add.evaluate((button) => {
         button.click();
         button.click();
