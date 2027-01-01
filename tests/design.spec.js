@@ -78,3 +78,37 @@ for (const locale of ["uz", "ru"]) {
     await expect(page).toHaveURL(/shop.*category=Mevalar/);
   });
 }
+
+test("category cards use assigned images and stable IDs", async ({ page }) => {
+  await page.route("**/api/**", (r) =>
+    r.fulfill({
+      json:
+        {
+          categories: [
+            {
+              id: 7,
+              name: "Go'sh mahsulotlari",
+              image: { id: 5, url: "/home/meat.webp" },
+            },
+            { id: 8, name: "Fruit" },
+            { id: 9, name: "Hidden", isFeatured: false },
+          ],
+          settings: { storeName: "Market", currency: "UZS" },
+          products: { items: [], total: 0 },
+          cart: { items: [] },
+          wishlist: [],
+        }[new URL(r.request().url()).pathname.slice(5)] || {},
+    }),
+  );
+  await page.goto("http://127.0.0.1:5185/");
+  const cards = page.locator(".category-tiles a");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().locator("img")).toHaveAttribute(
+    "src",
+    "/home/meat.webp",
+  );
+  await expect(cards.last().locator(".category-placeholder")).toBeVisible();
+  await cards.first().click();
+  await expect(page).toHaveURL(/shop.*categoryId=7/);
+  await expect(page.locator("input[name=category]").nth(1)).toBeChecked();
+});

@@ -8,9 +8,14 @@ const route = useRoute();
 const router = useRouter();
 const filtersOpen = ref(
   !window.matchMedia("(max-width: 800px)").matches ||
-    ["category", "minPrice", "maxPrice", "inStock", "minRating"].some(
-      (key) => route.query[key] != null,
-    ),
+    [
+      "categoryId",
+      "category",
+      "minPrice",
+      "maxPrice",
+      "inStock",
+      "minRating",
+    ].some((key) => route.query[key] != null),
 );
 const props = defineProps({ home: Boolean, filters: Object });
 const {
@@ -24,11 +29,19 @@ const {
       catalog(props.home ? query : { ...query, facets: "1" }, signal),
       categories(signal),
     ]);
-    return { ...result, cats };
+    const selectedCategory = query.categoryId
+      ? cats.find((c) => String(c.id) === query.categoryId)?.name
+      : query.category;
+    return { ...result, cats, selectedCategory };
   },
 );
 function filter(key, value) {
   const patch = typeof key === "string" ? { [key]: value || undefined } : key;
+  if (key === "category") {
+    const id = data.value.cats.find((c) => c.name === value)?.id;
+    patch.categoryId = id;
+    if (id) patch.category = undefined;
+  }
   router.push({
     name: "shop",
     query: { ...route.query, page: 1, ...patch },
@@ -44,8 +57,7 @@ function filter(key, value) {
   <slot
     v-else-if="data && home"
     name="categories"
-    :cats="data.cats"
-    :items="data.items"
+    :cats="data.cats.filter((c) => c.isFeatured !== false).slice(0, 12)"
   />
   <section
     v-if="data"
@@ -58,7 +70,8 @@ function filter(key, value) {
     <component
       v-if="!home"
       :is="filters"
-      :cats="data.cats"
+      :cats="data.cats.map((c) => c.name)"
+      :selected-category="data.selectedCategory"
       :total="data.total"
       :counts="data.categoryCounts"
       :ceiling="data.priceCeiling"

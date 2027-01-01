@@ -1,3 +1,4 @@
+import type { Schemas } from "../../shared/api/types";
 import type { LocationQuery } from "vue-router";
 import type { CatalogPage, Product } from "./product.types";
 import { api } from "../../api";
@@ -42,10 +43,24 @@ export async function catalog(params: LocationQuery, signal?: AbortSignal) {
     total: items.length,
   };
 }
-export const categories = (signal?: AbortSignal) =>
-  demo
-    ? Promise.resolve(["Fruit", "Vegetables"])
-    : api<string[]>("/categories", "GET", undefined, {}, signal);
+type Card = Pick<Schemas["Category"], "name"> & Partial<Schemas["Category"]>;
+export async function categories(signal?: AbortSignal): Promise<Card[]> {
+  if (demo)
+    return [
+      { name: "Fruit", image: { id: 1, url: "/home/fruit.webp" } },
+      { name: "Vegetables", image: { id: 2, url: "/home/vegetables.webp" } },
+    ];
+  const rows = await api<(Schemas["Category"] | string)[]>(
+    "/categories?view=cards",
+    "GET",
+    undefined,
+    {},
+    signal,
+  );
+  return Array.isArray(rows)
+    ? rows.map((row) => (typeof row === "string" ? { name: row } : row))
+    : [];
+}
 export async function product(id: string | number) {
   const p = demo
     ? (await demoProducts()).find((x) => x.id === String(id))

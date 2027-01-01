@@ -1,4 +1,5 @@
 <script setup>
+import { categoryQuery } from "./categoryQuery";
 import ProductPurchase from "./ProductPurchase.vue";
 import ProductCard from "./ProductCard.vue";
 import "./product.css";
@@ -56,7 +57,10 @@ const { data: related } = useResource(
   () => source.value,
   async (item, signal) => {
     if (!item?.category) return [];
-    const result = await catalog({ category: item.category }, signal);
+    const result = await catalog(
+      categoryQuery(item.categoryId, item.category),
+      signal,
+    );
     return result.items
       .filter((p) => String(p.id) !== String(item.id))
       .slice(0, 4);

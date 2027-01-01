@@ -25,7 +25,11 @@ const services = [
   <div class="market-hero">
     <section class="pitch" aria-live="polite">
       <img
-        :src="'/home/' + slides[slide][0] + '.webp'"
+        :src="
+          slide === 0 && hero?.image
+            ? hero.image
+            : '/home/' + slides[slide][0] + '.webp'
+        "
         fetchpriority="high"
         alt=""
       />
@@ -62,6 +66,11 @@ const services = [
     </section>
     <RouterLink
       class="mini-promo"
+      :style="
+        side?.image
+          ? { backgroundImage: 'url(' + JSON.stringify(side.image) + ')' }
+          : undefined
+      "
       :to="side?.target || '/shop?inStock=1&sort=price'"
     >
       <small>{{ $tr("Fresh market") }}</small>

@@ -1,5 +1,7 @@
 <script setup>
+import { categoryQuery } from "../catalog/categoryQuery";
 import "./home.css";
+import CategoryImage from "./CategoryImage.vue";
 import HomeEditorial from "./HomeEditorial.vue";
 import PromoLabel from "./PromoLabel.vue";
 import { useHomepage } from "./useHomepage";
@@ -10,7 +12,8 @@ import { productOffer } from "../catalog/productOffer";
 import { defineAsyncComponent } from "vue";
 import { demo } from "../../shared/api";
 import { store } from "../settings/useStoreSettings";
-const { hero, side, season, campaigns, news, reviews, error, reload } = useHomepage();
+const { hero, side, season, campaigns, news, reviews, error, reload } =
+  useHomepage();
 const HomeStories =
   import.meta.env.DEV &&
   demo &&
@@ -19,26 +22,6 @@ const HomeOffers =
   import.meta.env.DEV &&
   demo &&
   defineAsyncComponent(() => import("../../demo/HomeOffers.vue"));
-function cover(category, items) {
-  const name = category.toLowerCase();
-  const match = [
-    [/vegetable|sabzavot|овощ/, "vegetables"],
-    [/fruit|meva|фрукт/, "fruit"],
-    [/bread|non mahsulot|хлеб/, "bread"],
-    [/meat|go[‘’']?sht|мяс/, "meat"],
-    [/drink|ichimlik|напит/, "drinks"],
-    [/oil|масло/, "oil"],
-    [/snack/, "snacks"],
-    [/health|здоров/, "health"],
-    [/bakery/, "baking"],
-    [/soap|мыло/, "soap"],
-    [/cooking/, "pantry"],
-  ].find(([pattern]) => pattern.test(name));
-  return match
-    ? "/home/" + match[1] + ".webp"
-    : items.find((p) => p.category === category && p.images?.length)
-        ?.images[0] || "/home/fruit-pack.webp";
-}
 function affordable(items) {
   return items
     .map((p) => productOffer(p))
@@ -55,7 +38,7 @@ function affordable(items) {
       <button @click="reload">{{ $tr("Retry") }}</button>
     </p>
     <CatalogGrid home>
-      <template #categories="{ cats, items }">
+      <template #categories="{ cats }">
         <section v-if="cats.length">
           <div class="heading">
             <h2>{{ $tr("Popular Categories") }}</h2>
@@ -63,13 +46,16 @@ function affordable(items) {
           </div>
           <div class="category-tiles">
             <RouterLink
-              v-for="c in cats.slice(0, 12)"
-              :key="c"
-              :to="{ path: '/shop', query: { category: c } }"
+              v-for="c in cats"
+              :key="c.id ?? c.name"
+              :to="{
+                path: '/shop',
+                query: categoryQuery(c.id, c.name),
+              }"
             >
-              <img :src="cover(c, items)" alt="" loading="lazy" />{{
-                c
-              }}</RouterLink>
+              <CategoryImage :key="c.image?.url" :image="c.image" />
+              {{ c.name }}</RouterLink
+            >
           </div>
         </section>
       </template>
@@ -115,7 +101,14 @@ function affordable(items) {
             />
           </div>
         </section>
-        <section class="season">
+        <section
+          class="season"
+          :style="
+            season?.image
+              ? { backgroundImage: 'url(' + JSON.stringify(season.image) + ')' }
+              : undefined
+          "
+        >
           <small>{{ store.storeName }}</small>
           <PromoLabel v-if="season" :promo="season.promo" />
           <h2 v-else-if="demo"><em>37%</em> {{ $tr("OFF") }}</h2>

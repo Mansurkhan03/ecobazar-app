@@ -21,6 +21,8 @@ function move(step) {
         <img
           v-if="row.image"
           :src="row.image"
+          :srcset="row.media?.sources?.webp"
+          sizes="(max-width: 600px) 95vw, 440px"
           loading="lazy"
           alt=""
           referrerpolicy="no-referrer"
@@ -52,6 +54,8 @@ function move(step) {
           <img
             v-if="row.image"
             :src="row.image"
+            :srcset="row.media?.sources?.webp"
+            sizes="(max-width: 600px) 95vw, 440px"
             loading="lazy"
             alt=""
             referrerpolicy="no-referrer"

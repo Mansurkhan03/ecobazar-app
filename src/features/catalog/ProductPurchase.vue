@@ -1,4 +1,5 @@
 <script setup>
+import { categoryQuery } from "./categoryQuery";
 import { computed, ref, watch } from "vue";
 import ProductImage from "./ProductImage.vue";
 import VariantPicker from "./VariantPicker.vue";
@@ -205,7 +206,10 @@ async function add() {
       </p>
       <RouterLink
         v-if="detail.category"
-        :to="{ path: '/shop', query: { category: detail.category } }"
+        :to="{
+          path: '/shop',
+          query: categoryQuery(detail.categoryId, detail.category),
+        }"
         >{{ $tr("Category") }} · {{ detail.category }}</RouterLink
       >
       <RouterLink

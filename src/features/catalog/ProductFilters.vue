@@ -9,6 +9,7 @@ import { useRoute } from "vue-router";
 const route = useRoute();
 const props = defineProps({
   cats: Array,
+  selectedCategory: String,
   total: Number,
   counts: Object,
   ceiling: Number,
@@ -127,7 +128,7 @@ function filter(key, value) {
         ><input
           type="radio"
           name="category"
-          :checked="(route.query.category || '') === c"
+          :checked="(props.selectedCategory || '') === c"
           @change="filter('category', c)"
         />{{ c || $tr("All produce")
         }}<span class="category-count" aria-hidden="true" v-if="counts"
@@ -231,8 +232,8 @@ function filter(key, value) {
         <button
           v-for="t in tags"
           :key="t"
-          :aria-pressed="route.query.category === t"
-          @click="filter('category', route.query.category === t ? '' : t)"
+          :aria-pressed="props.selectedCategory === t"
+          @click="filter('category', props.selectedCategory === t ? '' : t)"
         >
           {{ t }}
         </button>

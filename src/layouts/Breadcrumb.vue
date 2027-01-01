@@ -1,4 +1,5 @@
 <script setup>
+import { categoryQuery } from "../features/catalog/categoryQuery";
 defineProps({ product: Object });
 </script>
 <template>
@@ -15,7 +16,10 @@ defineProps({ product: Object });
       <template v-if="product.category"
         ><span aria-hidden="true">›</span
         ><RouterLink
-          :to="{ path: '/shop', query: { category: product.category } }"
+          :to="{
+            path: '/shop',
+            query: categoryQuery(product.categoryId, product.category),
+          }"
           >{{ product.category }}</RouterLink
         ></template
       >

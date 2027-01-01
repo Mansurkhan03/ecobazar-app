@@ -221,7 +221,7 @@ body:has(.market-home)
   padding: 10px 6px 18px;
   font-weight: 500;
 }
-.category-tiles img {
+.category-tiles :is(img, .category-placeholder) {
   width: 100%;
   aspect-ratio: 1.45;
   object-fit: contain;
@@ -548,7 +548,7 @@ body:has(.market-home)
     font-size: 20px;
     padding: 12px;
   }
-  .category-tiles:not(:has(a:nth-child(4))) img {
+  .category-tiles:not(:has(a:nth-child(4))) :is(img, .category-placeholder) {
     width: 38%;
     height: 130px;
     margin: 0;
