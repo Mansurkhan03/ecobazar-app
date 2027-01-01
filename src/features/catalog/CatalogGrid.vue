@@ -104,5 +104,5 @@ function filter(key, value) {
       </button>
     </nav>
   </section>
-  <slot :items="data?.items || []" />
+  <slot v-if="data || err" :items="data?.items || []" />
 </template>

@@ -9,6 +9,9 @@ for (const width of [390, 1440]) {
     await expect(page.locator(".category-tiles a")).toHaveCount(2);
     await expect(page.locator(".deals-grid .card")).toHaveCount(7);
     await expect(page.locator(".voices")).toBeVisible();
+    const banner = page.locator(".season img");
+    await expect(banner).toHaveAttribute("loading", "lazy");
+    await expect(banner).toHaveAttribute("src", "/home/fresh.webp");
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all(

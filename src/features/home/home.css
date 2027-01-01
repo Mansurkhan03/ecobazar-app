@@ -333,9 +333,24 @@ body:has(.market-home)
 }
 .market-home .season {
   padding: 4% 6% 4% 59%;
-  background-image:
-    linear-gradient(90deg, transparent, #0006), url(/home/fresh.webp);
+  position: relative;
+  isolation: isolate;
+  background: #285729;
   min-height: clamp(255px, 26vw, 360px);
+}
+.season img,
+.season::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.season::before {
+  content: "";
+  background: linear-gradient(90deg, transparent, #0006);
+  z-index: -1;
 }
 .season h2 {
   margin: 12px 0 24px;

@@ -101,14 +101,14 @@ function affordable(items) {
             />
           </div>
         </section>
-        <section
-          class="season"
-          :style="
-            season?.image
-              ? { backgroundImage: 'url(' + JSON.stringify(season.image) + ')' }
-              : undefined
-          "
-        >
+        <section class="season">
+          <img
+            :src="season?.image || '/home/fresh.webp'"
+            :srcset="season?.media?.sources?.webp"
+            sizes="(max-width: 1320px) 100vw, 1320px"
+            loading="lazy"
+            alt=""
+          />
           <small>{{ store.storeName }}</small>
           <PromoLabel v-if="season" :promo="season.promo" />
           <h2 v-else-if="demo"><em>37%</em> {{ $tr("OFF") }}</h2>
