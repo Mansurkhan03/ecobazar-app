@@ -58,7 +58,9 @@ async function customer(page, respond) {
   await expect(
     page.getByText("Private address", { exact: false }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Cart (2)" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview cart (1)" }),
+  ).toBeVisible();
   return calls;
 }
 
@@ -68,7 +70,9 @@ async function signedOut(page) {
   await expect(page.getByText("Private address", { exact: false })).toHaveCount(
     0,
   );
-  await expect(page.getByRole("link", { name: "Cart (0)" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview cart", exact: true }),
+  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Sign Up", exact: true }),
   ).toBeVisible();

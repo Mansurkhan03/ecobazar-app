@@ -13,7 +13,14 @@ function editQuantity(line: CartLine, input: EventTarget | null) {
 </script>
 <template>
   <article class="basket-row">
-    <RouterLink class="item-name" :to="'/product/' + line.product.id"
+    <RouterLink
+      class="item-name"
+      :to="{
+        path: '/product/' + line.product.id,
+        query: line.product.variantId
+          ? { variant: line.product.variantId }
+          : {},
+      }"
       ><img loading="lazy" :src="line.product.images[0]" alt="" />{{
         line.product.name
       }}

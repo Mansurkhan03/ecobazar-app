@@ -168,3 +168,48 @@
 .wish-row .actions {
   justify-content: flex-end;
 }
+.commerce-list .list-box {
+  overflow-wrap: anywhere;
+}
+.commerce-list .item-name:hover {
+  color: #28762c;
+  text-decoration: none;
+}
+.wish-row:last-child {
+  border-bottom: 0;
+}
+.wish-row .actions button:first-child {
+  font-weight: 600;
+  font-size: 13px;
+}
+.wish-row .actions button:disabled {
+  background: #e9e9e9;
+  color: #555;
+  opacity: 1;
+}
+.commerce-list .cross {
+  flex: none;
+}
+.summary-box p {
+  gap: 12px;
+  color: #535953;
+}
+.summary-box b {
+  color: #181b18;
+}
+.summary-box h2 {
+  margin-top: 0;
+}
+.summary-box button,
+.summary-box .cta {
+  font-weight: 600;
+}
+.order-layout > * {
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  .order-layout > .summary-box {
+    position: sticky;
+    top: 16px;
+  }
+}

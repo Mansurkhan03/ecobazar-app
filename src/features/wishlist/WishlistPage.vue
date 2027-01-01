@@ -22,7 +22,12 @@ const shown = computed(() => state.wishlist.map(selected));
         ><span></span>
       </div>
       <article v-for="p in shown" :key="p.id" class="wish-row">
-        <RouterLink class="item-name" :to="'/product/' + p.id"
+        <RouterLink
+          class="item-name"
+          :to="{
+            path: '/product/' + p.id,
+            query: p.variantId ? { variant: p.variantId } : {},
+          }"
           ><img loading="lazy" :src="p.images[0]" alt="" />
           <h3>{{ p.name }}</h3></RouterLink
         >

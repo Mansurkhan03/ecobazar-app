@@ -63,3 +63,45 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.checkout-page .billing-grid {
+  gap: 20px 16px;
+}
+.billing-grid label,
+.checkout-page .summary-box label {
+  min-width: 0;
+  font-size: 14px;
+}
+.billing-grid :is(input, select),
+.checkout-page .summary-box select {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 0;
+  height: 48px;
+}
+.billing-grid :is(input, select):focus {
+  border-color: #269734;
+  outline: 2px solid #20b52630;
+}
+.receipt-item {
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+.receipt-item small {
+  display: block;
+  letter-spacing: 0;
+  color: #656565;
+}
+.checkout-page .summary-box {
+  overflow-wrap: anywhere;
+}
+.checkout-page .summary-box h2:not(:first-child) {
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+@media (max-width: 540px) {
+  .checkout-page .billing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

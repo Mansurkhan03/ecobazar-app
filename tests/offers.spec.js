@@ -34,7 +34,7 @@ test("home, card, detail and SEO use the available offer in catalog order", asyn
   });
   await page.goto(site);
   await expect(page.locator(".featured b")).toHaveText("$5.00");
-  await expect(page.locator("article.card .row b")).toHaveText("$5.00");
+  await expect(page.locator("article.card .row b").first()).toHaveText("$5.00");
   await expect(
     page.getByRole("button", { name: "OLD", exact: true }),
   ).toHaveCount(0);

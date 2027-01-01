@@ -6,8 +6,13 @@ import { catalog, categories } from "./catalog.api";
 import ProductCard from "./ProductCard.vue";
 const route = useRoute();
 const router = useRouter();
-const filtersOpen = ref(true);
-defineProps({ home: Boolean, filters: Object });
+const filtersOpen = ref(
+  !window.matchMedia("(max-width: 800px)").matches ||
+    ["category", "minPrice", "maxPrice", "inStock", "minRating"].some(
+      (key) => route.query[key] != null,
+    ),
+);
+const props = defineProps({ home: Boolean, filters: Object });
 const {
   data,
   busy: loading,
@@ -16,7 +21,7 @@ const {
   () => route.query,
   async (query, signal) => {
     const [result, cats] = await Promise.all([
-      catalog(query, signal),
+      catalog(props.home ? query : { ...query, facets: "1" }, signal),
       categories(signal),
     ]);
     return { ...result, cats };
@@ -36,39 +41,34 @@ function filter(key, value) {
     {{ $tr(err) }}
     <RouterLink to="/shop">{{ $tr("Clear filters") }}</RouterLink>
   </p>
+  <slot
+    v-else-if="data && home"
+    name="categories"
+    :cats="data.cats"
+    :items="data.items"
+  />
   <section
-    v-else-if="data"
-    :class="{
-      introduction: home,
-      'shop-list': !home,
-      'filters-hidden': !filtersOpen,
-    }"
+    v-if="data"
+    :class="{ 'shop-list': !home, 'filters-hidden': !filtersOpen }"
   >
     <div class="heading">
-      <div>
-        <h2>{{ $tr(home ? "Introducing Our Products" : "Shop produce") }}</h2>
-      </div>
+      <h2>{{ $tr(home ? "Popular Products" : "Shop produce") }}</h2>
       <RouterLink v-if="home" to="/shop">{{ $tr("View all →") }}</RouterLink>
     </div>
-    <nav class="category-tabs" v-if="home">
-      <RouterLink to="/">{{ $tr("All") }}</RouterLink><RouterLink
-        v-for="c in data.cats"
-        :key="c"
-        :to="{ path: '/shop', query: { category: c } }"
-        >{{ c }}</RouterLink
-      >
-    </nav>
     <component
-      v-else
+      v-if="!home"
       :is="filters"
       :cats="data.cats"
       :total="data.total"
+      :counts="data.categoryCounts"
+      :ceiling="data.priceCeiling"
+      :items="data.items"
       v-model="filtersOpen"
       @filter="filter"
     />
     <div class="grid">
       <ProductCard
-        v-for="(p, index) in data.items"
+        v-for="(p, index) in home ? data.items.slice(0, 10) : data.items"
         :priority="index === 0"
         :key="p.id"
         :product="p"
@@ -80,10 +80,11 @@ function filter(key, value) {
         $tr("Clear filters")
       }}</RouterLink>
     </p>
-    <nav v-if="data.total > 12">
+    <nav v-if="!home && data.total > 12">
       <button
         v-for="n in Math.ceil(data.total / 12)"
         :key="n"
+        :aria-current="n === Number(route.query.page || 1) ? 'page' : undefined"
         @click="filter('page', n)"
       >
         {{ n }}

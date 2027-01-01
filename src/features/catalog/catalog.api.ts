@@ -17,8 +17,14 @@ export async function catalog(params: LocationQuery, signal?: AbortSignal) {
       {},
       signal,
     );
-  const items = (await demoProducts()).filter(
+  const products = await demoProducts();
+  const categoryCounts: Record<string, number> = {};
+  for (const p of products)
+    categoryCounts[p.category] = (categoryCounts[p.category] || 0) + 1;
+  const items = products.filter(
     (p) =>
+      (!query.minRating ||
+        ("rating" in p && p.rating >= Number(query.minRating))) &&
       (!query.category || p.category === query.category) &&
       (query.inStock !== "1" || p.stock > 0) &&
       (query.minPrice == null || p.price >= Number(query.minPrice)) &&
@@ -27,6 +33,11 @@ export async function catalog(params: LocationQuery, signal?: AbortSignal) {
   );
   if (query.sort === "price") items.sort((a, b) => a.price - b.price);
   return {
+    categoryCounts,
+    priceCeiling: Math.max(
+      0,
+      ...products.filter((p) => p.stock > 0).map((p) => p.price),
+    ),
     items: items.slice(((+query.page || 1) - 1) * 12, (+query.page || 1) * 12),
     total: items.length,
   };

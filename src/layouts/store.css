@@ -150,13 +150,6 @@ footer h3 {
   justify-content: center;
   font-size: 0.9rem;
 }
-.crumb {
-  background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3)),
-    url(/shopery/c418f.png);
-  background-size: cover;
-  background-position: center;
-}
 .account-link {
   color: #267329;
   font-weight: var(--weight-strong);
@@ -218,5 +211,106 @@ footer h3 {
   .insta img {
     width: 38px;
     height: 38px;
+  }
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: #0009;
+}
+.market-nav {
+  background: white;
+  border-top: 1px solid var(--border);
+}
+.market-nav a:first-child {
+  background: transparent;
+  color: #237227;
+  padding-left: 0;
+}
+.shop-phone {
+  margin-left: auto;
+  color: #222;
+  font-weight: 500;
+}
+.cart-link {
+  padding: 0;
+  border: 0;
+}
+header nav {
+  gap: 12px;
+}
+.crumb {
+  position: relative;
+  isolation: isolate;
+  background: #181b18;
+  min-height: clamp(84px, 6.25vw, 120px);
+}
+.crumb:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, #0001, #0009),
+    url(/shopery/c418f.png) left 44% / cover;
+  transform: scaleX(-1);
+  z-index: -1;
+}
+.crumb span:last-child {
+  color: #62de61;
+}
+footer {
+  background: #1a1a1a;
+  color: #aaa;
+  font-size: 14px;
+}
+footer section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+footer section > a {
+  margin-bottom: 10px;
+}
+footer section:first-child p a {
+  color: white;
+  border-bottom: 2px solid var(--green);
+}
+@media (max-width: 760px) {
+  header {
+    gap: 12px;
+  }
+  header nav {
+    gap: 8px;
+  }
+  header .brand {
+    font-size: 23px;
+  }
+  header .brand img {
+    width: 25px;
+  }
+  .cart-link span {
+    font-size: 10px;
+  }
+  .cart-link b {
+    font-size: 12px;
+  }
+  .shop-phone {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .market-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 14px;
+    row-gap: 0;
+    padding-block: 6px;
+  }
+  .market-nav a {
+    padding: 6px 0;
+  }
+  .market-nav a:first-child {
+    padding-inline: 0;
   }
 }

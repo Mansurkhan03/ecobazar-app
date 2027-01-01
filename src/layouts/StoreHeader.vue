@@ -1,18 +1,14 @@
 <script setup>
+import CartDrawer from "../features/cart/CartDrawer.vue";
 import LanguagePicker from "../shared/i18n/LanguagePicker.vue";
-import { cartCurrency } from "../features/cart/cartCurrency";
 import { store } from "../features/settings/useStoreSettings";
-import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { ref, watch, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { state } from "../api";
-import { money } from "../shared/format/money";
 
 const route = useRoute();
 const search = ref(""),
   router = useRouter();
-const cartCount = computed(() =>
-  state.cart.reduce((n, x) => n + x.quantity, 0),
-);
 let searchTimer;
 function submitSearch() {
   clearTimeout(searchTimer);
@@ -72,23 +68,7 @@ watch(
     <nav>
       <RouterLink :aria-label="$tr('♡ Wishlist')" to="/wishlist"
         ><img src="/shopery/f025d.svg" alt="" /></RouterLink
-      ><RouterLink
-        class="cart-link"
-        :aria-busy="state.cartPending > 0"
-        :aria-label="$tr('Cart') + ' (' + $num(cartCount) + ')'"
-        to="/cart"
-        ><img src="/shopery/528ca.svg" alt="" /><span aria-live="polite"
-          >{{ $tr("Shopping cart (") }}{{ $num(cartCount) }})<b
-            v-if="state.cartPending"
-            >{{ $tr("Updating…") }}</b
-          ><b v-else-if="$route.name !== 'checkout' && cartCurrency">{{
-            money(
-              state.cart.reduce((n, x) => n + x.quantity * x.product.price, 0),
-              cartCurrency,
-            )
-          }}</b></span
-        ></RouterLink
-      >
+      ><CartDrawer />
     </nav>
   </header>
   <nav class="market-nav">
@@ -98,5 +78,11 @@ watch(
     ><RouterLink to="/shop">{{ $tr("Shop") }}</RouterLink
     ><RouterLink to="/info/faq">{{ $tr("FAQs") }}</RouterLink
     ><RouterLink to="/info/contact">{{ $tr("Contact Us") }}</RouterLink>
+    <a
+      v-if="store.contactPhone"
+      class="shop-phone"
+      :href="'tel:' + store.contactPhone"
+      >☎ {{ store.contactPhone }}</a
+    >
   </nav>
 </template>

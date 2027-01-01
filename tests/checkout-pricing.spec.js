@@ -91,7 +91,7 @@ test("replaces stale pricing in place and requires explicit reconfirmation", asy
   await page.goto("http://127.0.0.1:5185/checkout");
   const line = page.locator(".receipt-item"),
     summary = page.locator(".summary-box");
-  await expect(page.getByRole("link", { name: "Cart (2)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Preview cart (1)" })).toBeVisible();
   await expect(line).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("620.00");
   const address = page.getByLabel("Delivery address");
@@ -110,7 +110,7 @@ test("replaces stale pricing in place and requires explicit reconfirmation", asy
   await expect(address).toHaveValue("Market Street");
   await expect(page.getByLabel("First name")).toHaveValue("Aziza");
   await expect(page.getByLabel(/Cash on delivery/)).toBeChecked();
-  await expect(page.getByRole("link", { name: "Cart (2)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Preview cart (1)" })).toBeVisible();
   await expect(line.locator("small")).toContainText("490.00 × 2");
   await expect(line.locator("b")).toContainText("980.00");
   await expect(

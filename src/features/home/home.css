@@ -1,0 +1,563 @@
+body:has(.market-home) .utility {
+  background: white;
+  color: #555;
+  border-bottom: 1px solid #eee;
+}
+body:has(.market-home) .market-nav {
+  background: #333;
+  color: #ddd;
+}
+body:has(.market-home) .market-nav a {
+  color: inherit;
+}
+body:has(.market-home)
+  .market-nav
+  a:is(:hover, .router-link-exact-active, .shop-phone) {
+  color: white;
+}
+.market-home {
+  --space: clamp(32px, 4vw, 60px);
+  padding-block: 24px;
+  overflow-wrap: anywhere;
+}
+.market-home a:hover {
+  text-decoration: none;
+}
+.market-hero {
+  display: grid;
+  grid-template-columns: 2.06fr 1fr;
+  gap: clamp(12px, 1.5vw, 24px);
+}
+.pitch,
+.mini-promo,
+.season,
+.campaigns a {
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  color: white;
+  background-size: cover;
+  background-position: center;
+}
+.pitch {
+  position: relative;
+  isolation: isolate;
+  grid-row: span 2;
+  min-height: clamp(390px, 41vw, 600px);
+  padding: 7%;
+  background: #285729;
+}
+.pitch img,
+.pitch:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  z-index: -2;
+}
+.pitch:before {
+  content: "";
+  background: linear-gradient(100deg, #0009, #0005 42%, transparent 72%);
+  z-index: -1;
+}
+.pitch h1 {
+  font:
+    600 clamp(36px, 3.5vw, 52px)/1.18 Poppins,
+    sans-serif;
+  max-width: 56%;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+.pitch p {
+  border-left: 2px solid #83e18a;
+  padding-left: 12px;
+  font-size: clamp(16px, 1.4vw, 21px);
+  margin-block: 24px;
+}
+.pitch strong {
+  background: #ff8300;
+  border-radius: 5px;
+  padding: 3px 9px;
+}
+.shop-pill,
+.season .cta {
+  background: white;
+  color: #008707;
+  padding: 14px 30px;
+  border-radius: 40px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.shop-pill:hover,
+.season .cta {
+  background: #00a909;
+  color: white;
+}
+.slide-controls {
+  position: absolute;
+  bottom: 5%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.slide-controls span {
+  height: 6px;
+  width: 6px;
+  background: #ffffff77;
+  border-radius: 10px;
+}
+.slide-controls span.active {
+  width: 20px;
+  background: white;
+}
+.slide-controls button,
+.voices button {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  font-size: 19px;
+}
+.slide-controls button {
+  background: #0003;
+  border: 1px solid #ffffff80;
+}
+.slide-controls button:hover {
+  background: var(--green);
+}
+.mini-promo {
+  padding: 8%;
+  background-image:
+    linear-gradient(90deg, #f7f6f4aa, transparent), url(/home/delivery.webp);
+  color: #191919;
+  align-items: flex-start;
+}
+.mini-promo strong {
+  font-size: clamp(22px, 2.1vw, 34px);
+  font-weight: 600;
+  line-height: 1.22;
+  margin: 7px 0 20px;
+  max-width: 75%;
+}
+.mini-promo span {
+  color: #008305;
+  font-weight: 600;
+}
+.herbs {
+  align-items: center;
+  text-align: center;
+  color: white;
+  background-image:
+    linear-gradient(#002603ce, #002603ce), url(/home/herbs.webp);
+}
+.herbs span {
+  color: #63ee69;
+}
+.market-home small {
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.market-services {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  box-shadow: 0 8px 40px #00260310;
+  padding: 32px 3%;
+  border-radius: 10px;
+  margin-top: 24px;
+}
+.market-services a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.market-services img {
+  width: 40px;
+  height: 40px;
+}
+.market-services span {
+  display: block;
+  color: #707070;
+  font-size: 13px;
+}
+.market-services strong {
+  font-weight: 600;
+}
+.market-home section:not(.pitch),
+.market-home .campaigns {
+  margin: var(--space) 0 0;
+}
+.market-home .heading {
+  margin: 0 0 24px;
+}
+.market-home h2 {
+  font:
+    600 clamp(24px, 2.4vw, 32px)/1.22 Poppins,
+    sans-serif;
+  margin: 0;
+}
+.market-home .heading a,
+.journal a {
+  color: #008805;
+  font-weight: 500;
+  flex: none;
+}
+.category-tiles,
+.market-gallery div,
+.triptych,
+.campaigns {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 24px);
+}
+.category-tiles a {
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  text-align: center;
+  padding: 10px 6px 18px;
+  font-weight: 500;
+}
+.category-tiles img {
+  width: 100%;
+  aspect-ratio: 1.45;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 12px;
+}
+.category-tiles a:hover,
+.journal article:hover {
+  box-shadow: 0 0 14px #20b52630;
+  color: #2c742f;
+  border-color: #2c742f;
+}
+.market-home .grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+}
+.market-home .card {
+  padding: 12px;
+  margin: 0 -1px -1px 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+.market-home .card > a {
+  display: block;
+  margin-bottom: auto;
+}
+.market-home .card img {
+  aspect-ratio: 1.1;
+}
+.market-home .card small {
+  display: none;
+}
+.market-home .card h3 {
+  color: #444;
+  font-size: 15px;
+}
+.market-home .card:hover h3 {
+  color: #2c742f;
+}
+.market-home .row {
+  gap: 5px;
+}
+.market-home .row b {
+  font-weight: 500;
+}
+.market-home .rating-stars {
+  align-self: start;
+  font-size: 16px;
+}
+.campaigns,
+.triptych {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.campaigns a {
+  aspect-ratio: 424/536;
+  align-items: center;
+  text-align: center;
+  justify-content: start;
+  padding: 9% 4%;
+  background-image: url(/home/blue.webp);
+  background-position: top;
+}
+.campaigns a:nth-child(2) {
+  background-image: url(/home/butcher.webp);
+}
+.campaigns a:last-child {
+  background-image: url(/home/yellow.webp);
+  color: #191919;
+  background-position: bottom;
+}
+.campaigns h2 {
+  font-size: clamp(22px, 2.5vw, 38px);
+  margin: 8px 0 22px;
+}
+.clock {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.clock b {
+  display: block;
+  font-size: 20px;
+}
+.deals-grid,
+.voices {
+  margin-inline: calc(-1 * var(--gutter)) !important;
+  padding: var(--space) var(--gutter);
+  background: #f7f7f7;
+}
+.deals-grid .card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  text-align: center;
+  justify-content: center;
+  padding: 6%;
+  border-color: #2c742f;
+}
+.deals-grid .card:first-child h3 {
+  font-size: 22px;
+}
+.deals-grid .card:first-child .row {
+  justify-content: center;
+  font-size: 22px;
+}
+.deals-grid .card:first-child .rating-stars {
+  align-self: center;
+}
+.market-home .season {
+  padding: 4% 6% 4% 59%;
+  background-image:
+    linear-gradient(90deg, transparent, #0006), url(/home/fresh.webp);
+  min-height: clamp(255px, 26vw, 360px);
+}
+.season h2 {
+  margin: 12px 0 24px;
+  font-size: clamp(32px, 4vw, 52px);
+}
+.season em {
+  color: #ff8a00;
+  font-style: normal;
+}
+.journal h2,
+.market-gallery h2 {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.journal article,
+.voices figure {
+  border-radius: 8px;
+  background: white;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #eee;
+}
+.journal article > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.31;
+  object-fit: cover;
+}
+.journal article > div,
+.voices figure {
+  padding: 6%;
+}
+.journal h3 {
+  font-weight: 500;
+  margin: 8px 0 18px;
+}
+.voices button:first-child {
+  background: white;
+  color: #222;
+  margin-right: 8px;
+}
+.voices figure {
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px #00000008;
+}
+.voices blockquote {
+  margin: 16px 0 24px;
+  color: #505050;
+  font-size: 14px;
+  flex: 1;
+}
+.voices figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.voices figcaption img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.voices figcaption span {
+  margin-left: auto;
+  color: #ff8a00;
+}
+.market-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.market-gallery a:hover img {
+  filter: brightness(0.78);
+}
+@media (max-width: 1100px) {
+  .market-home .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .category-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .market-services {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pitch h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 800px) {
+  .market-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pitch {
+    grid-column: span 2;
+    min-height: 340px;
+    padding: 6% 5% 70px;
+  }
+  .pitch h1 {
+    font-size: clamp(24px, 5vw, 34px);
+    max-width: 64%;
+  }
+  .mini-promo {
+    min-height: 165px;
+    font-size: 13px;
+  }
+  .mini-promo strong {
+    font-size: 19px;
+  }
+  .market-services {
+    font-size: 13px;
+    gap: 14px;
+    padding: 16px 3%;
+  }
+  .market-services a {
+    gap: 6px;
+  }
+  .market-services img {
+    width: 26px;
+  }
+  .market-services span {
+    display: none;
+  }
+  .market-home .heading a {
+    font-size: 13px;
+  }
+  .market-home .heading {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .market-home h2 {
+    font-size: 22px;
+  }
+  .category-tiles,
+  .market-home .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .market-home .card {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .market-home .season {
+    padding: 24px 5% 24px 49%;
+    min-height: 220px;
+  }
+  .shop-pill,
+  .season .cta {
+    padding: 11px 16px;
+    font-size: 13px;
+  }
+  .triptych,
+  .campaigns {
+    grid-template-columns: repeat(3, minmax(240px, 78%));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .triptych > *,
+  .campaigns a {
+    scroll-snap-align: start;
+  }
+  .market-gallery div {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .voices .heading div {
+    flex: none;
+  }
+  .voices .triptych {
+    grid-template-columns: 1fr;
+  }
+  .voices figure:not(:first-child) {
+    display: none;
+  }
+}
+
+.pitch img[src$="farmer.webp"] {
+  left: 7%;
+  width: 93%;
+  mask-image: linear-gradient(to right, transparent, black 20%);
+}
+@media (max-width: 540px) {
+  .pitch h1 {
+    max-width: 52%;
+    font-size: clamp(21px, 6vw, 26px);
+  }
+  .pitch:before {
+    background: linear-gradient(90deg, #0009, #0005 55%, transparent 85%);
+  }
+  .pitch img[src$="farmer.webp"] {
+    object-position: 32% center;
+  }
+  .mini-promo:not(.herbs) {
+    background-image:
+      linear-gradient(90deg, #f7f6f4 5%, #f7f6f488 65%, transparent),
+      url(/home/delivery.webp);
+  }
+}
+
+@media (min-width: 801px) {
+  .category-tiles:not(:has(a:nth-child(4))) {
+    grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+  }
+  .category-tiles:not(:has(a:nth-child(4))) a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6%;
+    font-size: 20px;
+    padding: 12px;
+  }
+  .category-tiles:not(:has(a:nth-child(4))) img {
+    width: 38%;
+    height: 130px;
+    margin: 0;
+  }
+}
+@media (min-width: 1101px) {
+  .market-home
+    section:not(.deals-grid)
+    > .grid:has(.card:nth-child(8):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -113,8 +113,13 @@ async function mockCart(page, { buyer = false, initial, firstWrite } = {}) {
 }
 const add = (page) =>
   page.getByRole("button", { name: "Add to cart", exact: true });
-const count = (page, n) =>
-  page.getByRole("link", { name: "Cart (" + n + ")", exact: true });
+const basket = (page) => page.getByRole("button", { name: "Preview cart (1)" });
+async function expectQuantity(page, quantity) {
+  await basket(page).click();
+  await expect(page.locator(".drawer-line")).toContainText(quantity + " ×");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".cart-drawer")).toBeHidden();
+}
 
 test("guest add waits for the initial quantity and survives reload", async ({
   page,
@@ -125,10 +130,11 @@ test("guest add waits for the initial quantity and survives reload", async ({
   await expect.poll(() => store.reads).toBe(1);
   await add(page).click();
   initial.release();
-  await expect(count(page, 3)).toBeVisible();
+  await expectQuantity(page, 3);
   expect(store.writes.map((x) => x.quantity)).toEqual([3]);
   expect(store.quantities.get(31)).toBe(3);
-  await count(page, 3).click();
+  await basket(page).click();
+  await page.getByRole("link", { name: "Go to cart" }).click();
   await expect(page).toHaveURL(site + "/cart");
   await page.reload();
   await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
@@ -142,15 +148,15 @@ test("three rapid signed-in adds queue behind the first slow write", async ({
   const firstWrite = gate();
   const store = await mockCart(page, { buyer: true, firstWrite });
   await page.goto(site + "/product/7");
-  await expect(count(page, 2)).toBeVisible();
+  await expectQuantity(page, 2);
   await add(page).click({ clickCount: 3 });
   await expect.poll(() => store.writes.length).toBe(1);
   firstWrite.release();
-  await expect(count(page, 5)).toBeVisible();
+  await expectQuantity(page, 5);
   expect(store.writes.map((x) => x.quantity)).toEqual([3, 4, 5]);
   expect(store.writes.map((x) => x.expectedQuantity)).toEqual([2, 3, 4]);
   await page.reload();
-  await expect(count(page, 5)).toBeVisible();
+  await expectQuantity(page, 5);
 });
 
 test("rapid adds still land on the button after a previous update", async ({
@@ -159,12 +165,12 @@ test("rapid adds still land on the button after a previous update", async ({
   const store = await mockCart(page);
   await page.goto(site + "/product/7");
   await add(page).click();
-  await expect(count(page, 3)).toBeVisible();
+  await expectQuantity(page, 3);
   await add(page).click({ clickCount: 3 });
   await expect
     .poll(() => store.writes.map((x) => x.quantity))
     .toEqual([3, 4, 5, 6]);
-  await expect(count(page, 6)).toBeVisible();
+  await expectQuantity(page, 6);
 });
 
 test("quantity edits, stepper clicks and removal run in order without touching a sibling pack", async ({
@@ -175,6 +181,7 @@ test("quantity edits, stepper clicks and removal run in order without touching a
   store.quantities.set(32, 1);
   await page.goto(site + "/cart");
   const line = page.locator("article.basket-row").filter({ hasText: "500 g" });
+  await expect(basket(page)).toBeVisible();
   const field = line.getByRole("spinbutton");
   await field.fill("5");
   await field.press("Tab");
@@ -194,7 +201,7 @@ test("quantity edits, stepper clicks and removal run in order without touching a
     [31, 6, 0],
   ]);
   await expect(page.locator("article.basket-row")).toContainText("1 kg");
-  await expect(count(page, 1)).toBeVisible();
+  await expectQuantity(page, 1);
 });
 
 test("a competing tab's add is preserved and a stale removal is rejected", async ({
@@ -202,12 +209,13 @@ test("a competing tab's add is preserved and a stale removal is rejected", async
 }) => {
   const store = await mockCart(page);
   await page.goto(site + "/product/7");
-  await expect(count(page, 2)).toBeVisible();
+  await expectQuantity(page, 2);
   store.quantities.set(31, 4);
   await add(page).click();
-  await expect(count(page, 5)).toBeVisible();
+  await expectQuantity(page, 5);
   expect(store.writes.map((x) => x.quantity)).toEqual([3, 5]);
-  await count(page, 5).click();
+  await basket(page).click();
+  await page.getByRole("link", { name: "Go to cart" }).click();
   store.quantities.set(31, 6);
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByRole("alert")).toContainText("changed elsewhere");
@@ -224,7 +232,7 @@ test("a lost confirmation refreshes before the next increment and never repeats 
   await page.goto(site + "/product/7");
   await add(page).dblclick();
   firstWrite.release();
-  await expect(count(page, 4)).toBeVisible();
+  await expectQuantity(page, 4);
   await expect(page.getByRole("alert")).toContainText("unconfirmed");
   expect(store.writes.map((x) => x.quantity)).toEqual([3, 4]);
   expect(store.reads).toBe(2);
@@ -235,7 +243,7 @@ test("rejected stock and offline refresh keep the last cart visible and allow re
 }) => {
   const store = await mockCart(page);
   await page.goto(site + "/cart");
-  await expect(count(page, 2)).toBeVisible();
+  await expectQuantity(page, 2);
   const increase = page.getByRole("button", { name: "Increase quantity" });
   store.fail = "stock";
   await increase.click();
@@ -250,7 +258,7 @@ test("rejected stock and offline refresh keep the last cart visible and allow re
   await page.getByRole("button", { name: "Retry sync" }).click();
   await expect(page.getByRole("spinbutton")).toHaveValue("3");
   await increase.click();
-  await expect(count(page, 4)).toBeVisible();
+  await expectQuantity(page, 4);
 });
 
 test("an expired session discards its late cart snapshot", async ({ page }) => {
@@ -263,7 +271,9 @@ test("an expired session discards its late cart snapshot", async ({ page }) => {
   await expect.poll(() => store.reads).toBe(1);
   await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
   initial.release();
-  await expect(count(page, 0)).toHaveAttribute("aria-busy", "false");
+  await expect(
+    page.getByRole("button", { name: "Preview cart", exact: true }),
+  ).toHaveAttribute("aria-busy", "false");
   expect(store.writes).toHaveLength(0);
 });
 

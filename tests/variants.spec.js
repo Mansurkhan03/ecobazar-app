@@ -19,6 +19,7 @@ test('choose available pack on card and detail',async({page})=>{
  await page.getByRole('heading',{name:'Apples'}).click()
  await page.getByRole('button',{name:'1 kg'}).click()
  await page.getByRole('button',{name:'Add to cart'}).click()
- await page.getByRole('link',{name:'Cart (1)'}).click()
+ await page.getByRole('button',{name:'Preview cart (1)'}).click()
+ await page.getByRole('link',{name:'Go to cart'}).click()
  await expect(page.locator('article.basket-row')).toContainText('1 kg')
 })

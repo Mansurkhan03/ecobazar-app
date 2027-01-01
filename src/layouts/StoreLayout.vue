@@ -1,6 +1,6 @@
 <script setup>
 import { store, loadSettings } from "../features/settings/useStoreSettings";
-import { onMounted } from "vue";
+import { onMounted, provide, shallowRef } from "vue";
 import { state } from "../api";
 import { sync } from "../sync";
 import { loadCart } from "../features/cart/cart";
@@ -8,6 +8,8 @@ import StoreHeader from "./StoreHeader.vue";
 import StoreFooter from "./StoreFooter.vue";
 import Breadcrumb from "./Breadcrumb.vue";
 
+const productBreadcrumb = shallowRef(null);
+provide("productBreadcrumb", productBreadcrumb);
 onMounted(loadSettings);
 onMounted(() =>
   sync().catch((error) => {
@@ -25,7 +27,7 @@ onMounted(() =>
       {{ $tr("Retry settings") }}
     </button>
   </p>
-  <StoreHeader /><Breadcrumb />
+  <StoreHeader /><Breadcrumb :product="productBreadcrumb" />
   <main id="main" ref="main" tabindex="-1">
     <p v-if="state.cartError" role="alert" class="notice">
       {{ $tr(state.cartError) }}
