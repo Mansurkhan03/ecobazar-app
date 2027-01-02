@@ -1,5 +1,5 @@
 <script setup>
-import { categoryQuery } from "./categoryQuery";
+import { demo } from "../../shared/api";
 import ProductPurchase from "./ProductPurchase.vue";
 import ProductCard from "./ProductCard.vue";
 import "./product.css";
@@ -58,7 +58,7 @@ const { data: related } = useResource(
   async (item, signal) => {
     if (!item?.category) return [];
     const result = await catalog(
-      categoryQuery(item.categoryId, item.category),
+      demo ? { category: item.category } : { relatedTo: String(item.id) },
       signal,
     );
     return result.items

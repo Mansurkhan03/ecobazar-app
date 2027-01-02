@@ -1,11 +1,13 @@
 <script setup>
 import PromoLabel from "./PromoLabel.vue";
-defineProps({ hero: Object, side: Object });
-import { ref } from "vue";
+import HomeImage from "./HomeImage.vue";
+const props = defineProps({ entries: Array, sides: Array, managed: Boolean });
+import { ref, computed, watch } from "vue";
+import { tr } from "../../shared/i18n";
 import { demo } from "../../shared/api";
 import { store } from "../settings/useStoreSettings";
 const slide = ref(0);
-const slides = [
+const samples = [
   ["farmer", demo ? "Fresh & Healthy Organic Food" : "Fresh market", "/shop"],
   [
     "fresh",
@@ -14,6 +16,38 @@ const slides = [
   ],
   ["herbs", "Featured Products", "/shop?inStock=1"],
 ];
+const slides = computed(() =>
+  props.managed || props.entries.length
+    ? props.entries
+    : samples.map(([asset, title, target]) => ({
+        image: "/home/" + asset + ".webp",
+        title: tr(title),
+        target,
+      })),
+);
+const active = computed(() => slides.value[slide.value] || slides.value[0]);
+const banners = computed(() =>
+  props.managed || props.sides.length
+    ? props.sides
+    : [
+        {
+          title: demo ? "75% " + tr("OFF") : tr("Lowest price"),
+          body: tr("Fresh market"),
+          target: "/shop?inStock=1&sort=price",
+        },
+        {
+          title: tr("Top rated"),
+          body: tr("Rating") + " · 4+",
+          target: "/shop?minRating=4",
+        },
+      ],
+);
+watch(
+  () => slides.value.length,
+  () => {
+    slide.value = 0;
+  },
+);
 const services = [
   ["b937c", "Delivery", "Delivery method", "delivery"],
   ["a26cc", "Contact Us", "Instant access to Contact", "contact"],
@@ -22,29 +56,35 @@ const services = [
 ];
 </script>
 <template>
-  <div class="market-hero">
-    <section class="pitch" aria-live="polite">
-      <img
-        :src="
-          slide === 0 && hero?.image
-            ? hero.image
-            : '/home/' + slides[slide][0] + '.webp'
-        "
-        fetchpriority="high"
-        alt=""
+  <div
+    class="market-hero"
+    v-if="active || banners.length"
+    :class="{ solo: !banners.length, withoutPitch: !active }"
+  >
+    <section
+      v-if="active"
+      class="pitch"
+      :style="{ gridRow: 'span ' + Math.max(1, banners.length) }"
+      aria-live="polite"
+    >
+      <HomeImage
+        :row="active"
+        fallback="/home/farmer.webp"
+        priority
+        sizes="(max-width: 800px) 94vw, 872px"
       />
-      <h1>{{ $tr(slides[slide][1]) }}</h1>
-      <PromoLabel v-if="hero && slide === 0" :promo="hero.promo" />
+      <h1>{{ active.title || $tr("Fresh market") }}</h1>
+      <PromoLabel v-if="active.promo" :promo="active.promo" />
       <p v-else-if="demo && slide === 0">
         {{ $tr("Best deals") }} <strong>70% {{ $tr("OFF") }}</strong>
       </p>
-      <p v-else>{{ store.storeName }}</p>
-      <RouterLink
-        class="shop-pill"
-        :to="slide === 0 && hero ? hero.target : slides[slide][2]"
-        >{{ $tr("Shop now →") }}</RouterLink
-      >
-      <div class="slide-controls">
+      <p v-if="active.body || (!active.promo && !demo)">
+        {{ active.body || store.storeName }}
+      </p>
+      <RouterLink class="shop-pill" :to="active.target || '/shop'">{{
+        active.buttonText || $tr("Shop now →")
+      }}</RouterLink>
+      <div class="slide-controls" v-if="slides.length > 1">
         <button
           :aria-label="$tr('Previous slide')"
           @click="slide = (slide + slides.length - 1) % slides.length"
@@ -65,24 +105,17 @@ const services = [
       </div>
     </section>
     <RouterLink
+      v-for="(side, i) in banners"
+      :key="side.id ?? i"
       class="mini-promo"
-      :style="
-        side?.image
-          ? { backgroundImage: 'url(' + JSON.stringify(side.image) + ')' }
-          : undefined
-      "
-      :to="side?.target || '/shop?inStock=1&sort=price'"
+      :class="{ herbs: i % 2 === 1, custom: side.image || side.mobileMedia }"
+      :to="side.target || '/shop'"
     >
-      <small>{{ $tr("Fresh market") }}</small>
-      <PromoLabel v-if="side" :promo="side.promo" /><strong v-else>{{
-        demo ? "75% " + $tr("OFF") : $tr("Lowest price")
-      }}</strong>
-      <span>{{ $tr("Shop Now →") }}</span>
-    </RouterLink>
-    <RouterLink class="mini-promo herbs" to="/shop?minRating=4">
-      <small>{{ $tr("Rating") }} · 4+</small>
-      <strong>{{ $tr("Top rated") }}</strong>
-      <span>{{ $tr("Shop Now →") }}</span>
+      <HomeImage :row="side" priority />
+      <small>{{ side.body }}</small>
+      <strong>{{ side.title }}</strong>
+      <PromoLabel v-if="side.promo" :promo="side.promo" />
+      <span>{{ side.buttonText || $tr("Shop Now →") }}</span>
     </RouterLink>
   </div>
   <div class="market-services">

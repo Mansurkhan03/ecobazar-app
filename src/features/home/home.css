@@ -373,7 +373,7 @@ body:has(.market-home)
   overflow: hidden;
   border: 1px solid #eee;
 }
-.journal article > img {
+.journal article picture img {
   display: block;
   width: 100%;
   aspect-ratio: 1.31;
@@ -574,5 +574,43 @@ body:has(.market-home)
     section:not(.deals-grid)
     > .grid:has(.card:nth-child(8):last-child) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.market-hero.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.market-hero.withoutPitch {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+.mini-promo.custom,
+.campaigns.managed a {
+  isolation: isolate;
+  position: relative;
+  background: #164932;
+  color: white;
+}
+.mini-promo.custom span {
+  color: white;
+}
+.mini-promo.custom img,
+.campaigns.managed img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  opacity: 0.52;
+}
+.market-gallery span {
+  display: block;
+}
+@media (max-width: 800px) {
+  .market-hero .pitch {
+    grid-row: auto !important;
+  }
+  .market-hero.solo .pitch {
+    grid-column: auto;
   }
 }

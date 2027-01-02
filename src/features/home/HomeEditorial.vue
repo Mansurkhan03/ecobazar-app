@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
+import HomeImage from "./HomeImage.vue";
 import RatingStars from "../catalog/RatingStars.vue";
 const props = defineProps({ news: Array, reviews: Array });
 const first = ref(0);
@@ -18,22 +19,16 @@ function move(step) {
     <h2>{{ $tr("Latest News") }}</h2>
     <div class="triptych">
       <article v-for="row in news" :key="row.id">
-        <img
-          v-if="row.image"
-          :src="row.image"
-          :srcset="row.media?.sources?.webp"
-          sizes="(max-width: 600px) 95vw, 440px"
-          loading="lazy"
-          alt=""
-          referrerpolicy="no-referrer"
-        />
+        <HomeImage :row="row" />
         <div>
           <h3>{{ $tr(row.title) }}</h3>
           <details v-if="row.body">
             <summary>{{ $tr("Read more") }}</summary>
             <p>{{ row.body }}</p>
           </details>
-          <RouterLink :to="row.target">{{ $tr("Shop now →") }}</RouterLink>
+          <RouterLink :to="row.target">{{
+            row.buttonText || $tr("Shop now →")
+          }}</RouterLink>
         </div>
       </article>
     </div>
@@ -51,15 +46,8 @@ function move(step) {
         <img src="/shopery/9de3c.svg" width="30" alt="" />
         <blockquote>{{ $tr(row.body) }}</blockquote>
         <figcaption>
-          <img
-            v-if="row.image"
-            :src="row.image"
-            :srcset="row.media?.sources?.webp"
-            sizes="(max-width: 600px) 95vw, 440px"
-            loading="lazy"
-            alt=""
-            referrerpolicy="no-referrer"
-          />{{ row.title }}<RatingStars :rating="row.rating" />
+          <HomeImage :row="row" />{{ row.title
+          }}<RatingStars :rating="row.rating" />
         </figcaption>
       </figure>
     </div>

@@ -25,11 +25,25 @@ test("home, card, detail and SEO use the available offer in catalog order", asyn
       json:
         path === "/api/products"
           ? { items: [product], total: 1 }
-          : path === "/api/products/8"
-            ? product
-            : path === "/api/cart"
-              ? { items: [] }
-              : [],
+          : path === "/api/homepage"
+            ? {
+                items: [
+                  {
+                    id: 1,
+                    kind: "featured",
+                    productId: 8,
+                    title: "Oranges",
+                    target: "/product/8",
+                  },
+                ],
+                sections: { featured: [product] },
+                curatedCategories: false,
+              }
+            : path === "/api/products/8"
+              ? product
+              : path === "/api/cart"
+                ? { items: [] }
+                : [],
     });
   });
   await page.goto(site);

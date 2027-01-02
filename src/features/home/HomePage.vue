@@ -6,14 +6,27 @@ import HomeEditorial from "./HomeEditorial.vue";
 import PromoLabel from "./PromoLabel.vue";
 import { useHomepage } from "./useHomepage";
 import HomeIntro from "./HomeIntro.vue";
-import CatalogGrid from "../catalog/CatalogGrid.vue";
-import ProductCard from "../catalog/ProductCard.vue";
-import { productOffer } from "../catalog/productOffer";
+import ProductSection from "./ProductSection.vue";
+import HomeImage from "./HomeImage.vue";
+
 import { defineAsyncComponent } from "vue";
 import { demo } from "../../shared/api";
 import { store } from "../settings/useStoreSettings";
-const { hero, side, season, campaigns, news, reviews, error, reload } =
-  useHomepage();
+const {
+  ready,
+  managed,
+  slides,
+  sides,
+  seasons,
+  products,
+  cards,
+  gallery,
+  campaigns,
+  news,
+  reviews,
+  error,
+  reload,
+} = useHomepage();
 const HomeStories =
   import.meta.env.DEV &&
   demo &&
@@ -22,138 +35,126 @@ const HomeOffers =
   import.meta.env.DEV &&
   demo &&
   defineAsyncComponent(() => import("../../demo/HomeOffers.vue"));
-function affordable(items) {
-  return items
-    .map((p) => productOffer(p))
-    .filter((p) => p.stock > 0)
-    .sort((a, b) => a.price - b.price)
-    .slice(0, items.length >= 12 ? 12 : 7);
-}
+const sampleGallery = [
+  "tomato",
+  "greens",
+  "cabbage",
+  "pepper",
+  "salad",
+  "orange",
+].map((name, id) => ({
+  id,
+  image: "/home/" + name + ".webp",
+  title: "Shop produce",
+  target: "/shop",
+}));
 </script>
 <template>
   <div class="market-home">
-    <HomeIntro :hero="hero" :side="side" />
     <p v-if="error" role="status">
       {{ $tr("Homepage updates unavailable.") }}
       <button @click="reload">{{ $tr("Retry") }}</button>
     </p>
-    <CatalogGrid home>
-      <template #categories="{ cats }">
-        <section v-if="cats.length">
-          <div class="heading">
-            <h2>{{ $tr("Popular Categories") }}</h2>
-            <RouterLink to="/shop">{{ $tr("View all →") }}</RouterLink>
-          </div>
-          <div class="category-tiles">
-            <RouterLink
-              v-for="c in cats"
-              :key="c.id ?? c.name"
-              :to="{
+    <template v-if="ready">
+      <HomeIntro :entries="slides" :sides="sides" :managed="managed" />
+      <section v-if="cards.length">
+        <div class="heading">
+          <h2>{{ $tr("Popular Categories") }}</h2>
+          <RouterLink to="/shop">{{ $tr("View all →") }}</RouterLink>
+        </div>
+        <div class="category-tiles">
+          <RouterLink
+            v-for="{ category: c, entry } in cards"
+            :key="entry?.id ?? c.id ?? c.name"
+            :to="
+              entry?.target || {
                 path: '/shop',
                 query: categoryQuery(c.id, c.name),
-              }"
-            >
-              <CategoryImage :key="c.image?.url" :image="c.image" />
-              {{ c.name }}</RouterLink
-            >
-          </div>
-        </section>
-      </template>
-      <template #default="{ items }">
-        <HomeOffers v-if="HomeOffers" />
-        <div v-else-if="campaigns.length" class="campaigns">
-          <RouterLink
-            v-for="row in campaigns"
-            :key="row.id"
-            :to="row.target"
-            :style="
-              row.image
-                ? {
-                    backgroundImage:
-                      'linear-gradient(#0007,transparent),url(' +
-                      row.image +
-                      ')',
-                    color: 'white',
-                  }
-                : {}
+              }
             "
           >
-            <small>{{ $tr(row.body) }}</small>
-            <h2>{{ $tr(row.title) }}</h2>
-            <span class="shop-pill">{{ $tr("Shop now →") }}</span>
+            <HomeImage
+              v-if="entry?.image || entry?.mobileMedia"
+              :row="entry"
+              :fallback="c.image?.url"
+            />
+            <CategoryImage v-else :key="c.image?.url" :image="c.image" />
+            {{ entry?.title || c.name }}
+            <div v-if="entry?.body">{{ entry.body }}</div>
+            <strong>{{ entry?.buttonText }}</strong>
           </RouterLink>
         </div>
-        <section
-          class="deals-grid"
-          v-if="items.length >= 4 && affordable(items).length"
-        >
-          <div class="heading">
-            <h2>{{ $tr("Affordable picks") }}</h2>
-            <RouterLink to="/shop?sort=price&inStock=1">{{
-              $tr("View all →")
-            }}</RouterLink>
-          </div>
-          <div class="grid">
-            <ProductCard
-              v-for="item in affordable(items)"
-              :key="item.id"
-              :product="item"
-            />
-          </div>
-        </section>
-        <section class="season">
-          <img
-            :src="season?.image || '/home/fresh.webp'"
-            :srcset="season?.media?.sources?.webp"
-            sizes="(max-width: 1320px) 100vw, 1320px"
-            loading="lazy"
-            alt=""
-          />
-          <small>{{ store.storeName }}</small>
-          <PromoLabel v-if="season" :promo="season.promo" />
-          <h2 v-else-if="demo"><em>37%</em> {{ $tr("OFF") }}</h2>
-          <h2 v-else>{{ $tr("Fresh market") }}</h2>
-          <RouterLink class="cta" :to="season?.target || '/shop?inStock=1'">{{
-            $tr("Shop now →")
-          }}</RouterLink>
-        </section>
-        <section v-if="items.length" class="featured">
-          <div class="heading">
-            <h2>{{ $tr("Featured Products") }}</h2>
-            <RouterLink to="/shop">{{ $tr("View all →") }}</RouterLink>
-          </div>
-          <div class="grid">
-            <ProductCard
-              v-for="p in items.slice(-5)"
-              :key="p.id"
-              :product="p"
-            />
-          </div>
-        </section>
-        <HomeStories v-if="HomeStories" /><HomeEditorial
-          v-else
-          :news="news"
-          :reviews="reviews"
+      </section>
+      <ProductSection
+        kind="popular"
+        title="Popular Products"
+        :picks="products.popular"
+      />
+      <HomeOffers v-if="HomeOffers" />
+      <div v-else-if="campaigns.length" class="campaigns managed">
+        <RouterLink v-for="row in campaigns" :key="row.id" :to="row.target">
+          <HomeImage :row="row" />
+          <small>{{ row.body }}</small>
+          <h2>{{ row.title }}</h2>
+          <span class="shop-pill">{{
+            row.buttonText || $tr("Shop now →")
+          }}</span>
+        </RouterLink>
+      </div>
+      <ProductSection kind="deal" title="Hot Deals" :picks="products.deal" />
+      <ProductSection
+        kind="affordable"
+        title="Affordable picks"
+        :picks="products.affordable"
+      />
+      <section
+        class="season"
+        v-for="season in managed || seasons.length ? seasons : [{}]"
+        :key="season.id"
+      >
+        <HomeImage
+          :row="season"
+          fallback="/home/fresh.webp"
+          sizes="(max-width: 1320px) 100vw, 1320px"
         />
-        <section class="market-gallery">
-          <h2>{{ $tr("Fresh market") }}</h2>
-          <div>
-            <RouterLink
-              v-for="image in [
-                'tomato',
-                'greens',
-                'cabbage',
-                'pepper',
-                'salad',
-                'orange',
-              ]"
-              :key="image"
-              to="/shop"
-              :aria-label="$tr('Shop produce')"
-              ><img :src="'/home/' + image + '.webp'" alt="" loading="lazy"
-            /></RouterLink>
-          </div>
-        </section> </template
-    ></CatalogGrid>
+        <small>{{ season.body || store.storeName }}</small>
+        <PromoLabel v-if="season.promo" :promo="season.promo" />
+        <h2 v-if="demo"><em>37%</em> {{ $tr("OFF") }}</h2>
+        <h2 v-else-if="!season.promo || season.title !== season.promo.code">
+          {{ season.title || $tr("Fresh market") }}
+        </h2>
+        <RouterLink class="cta" :to="season.target || '/shop?inStock=1'">{{
+          season.buttonText || $tr("Shop now →")
+        }}</RouterLink>
+      </section>
+      <ProductSection
+        kind="featured"
+        title="Featured Products"
+        :picks="products.featured"
+      />
+      <ProductSection kind="new" title="New Arrivals" :picks="products.new" />
+      <ProductSection kind="rated" title="Top rated" :picks="products.rated" />
+      <HomeStories v-if="HomeStories" />
+      <HomeEditorial v-else :news="news" :reviews="reviews" />
+      <section v-if="!managed || gallery.length" class="market-gallery">
+        <h2>{{ $tr("Fresh market") }}</h2>
+        <div>
+          <RouterLink
+            v-for="row in managed ? gallery : sampleGallery"
+            :key="row.id"
+            :to="row.target"
+            :aria-label="$tr(row.title)"
+          >
+            <HomeImage :row="row" sizes="220px" />
+            <span v-if="row.title !== $tr('Shop produce') && managed">{{
+              row.title
+            }}</span>
+            <span v-if="row.body">{{ row.body }}</span><strong>{{
+              row.buttonText
+            }}</strong>
+          </RouterLink>
+        </div>
+      </section>
+    </template>
   </div>
 </template>

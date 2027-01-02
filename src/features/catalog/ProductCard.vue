@@ -79,6 +79,7 @@ const p = computed(() => selected(props.product));
       >
       <h3>{{ p.name }}</h3></RouterLink
     >
+    <slot name="promotion" />
     <VariantPicker :product="p" @select="choices[p.id] = $event" />
     <div class="row">
       <b>{{
